@@ -1,0 +1,361 @@
+@import 'tailwindcss';
+
+@theme static {
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* 1. Lanterns — Woodblock bands of green-teal night & warm paper lanterns */
+  --font-ln: 'Bona Nova', Georgia, serif;
+  --color-ln-sky-1: #0a2a2e;
+  --color-ln-sky-2: #0f3a3c;
+  --color-ln-sky-3: #174c4a;
+  --color-ln-sky-4: #24645c;
+  --color-ln-moon: #cfe3c4;
+  --color-ln-hill-1: #123f3e;
+  --color-ln-hill-2: #082226;
+  --color-ln-water: #0c3236;
+  --color-ln-water-line: #1c5452;
+  --color-ln-ink: #1d1014;
+  --color-ln-deep: #061a1d;
+  --color-ln-cream: #fbeed6;
+  --color-ln-mist: #c3d9cb;
+
+  --color-ln-1-edge: #b2341f;
+  --color-ln-1-mid: #e4552e;
+  --color-ln-1-lit: #ff8552;
+  --color-ln-1-core: #ffc890;
+  --color-ln-2-edge: #7d4b8c;
+  --color-ln-2-mid: #a86cb4;
+  --color-ln-2-lit: #cf98d2;
+  --color-ln-2-core: #f3d3ea;
+  --color-ln-3-edge: #978511;
+  --color-ln-3-mid: #cbb823;
+  --color-ln-3-lit: #ead94f;
+  --color-ln-3-core: #fbf4ae;
+  --color-ln-4-edge: #b12f5e;
+  --color-ln-4-mid: #e25884;
+  --color-ln-4-lit: #ff94ac;
+  --color-ln-4-core: #ffd6d8;
+
+  /* 2. 2026 Receipt — Thermal paper on hot-pink flecked laminate */
+  --font-rc: 'Martian Mono', ui-monospace, monospace;
+  --font-rc-tall: 'Six Caps', 'Arial Narrow', sans-serif;
+  --color-rc-counter: #ff5c9a;
+  --color-rc-fleck: #ee3f82;
+  --color-rc-shade: #c92a66;
+  --color-rc-paper: #fbfaf2;
+  --color-rc-ink: #14110e;
+  --color-rc-faint: #5e5a52;
+  --color-rc-till: #1b1815;
+  --color-rc-till-edge: #38332d;
+  --color-rc-key: #ece5d5;
+  --color-rc-key-edge: #a9a08c;
+  --color-rc-go: #b9f53d;
+  --color-rc-go-edge: #6f9c12;
+}
+
+/* Unified semantic theme tokens per active world */
+:root,
+[data-world='lanterns'] {
+  --t-bg: #0a2a2e;
+  --t-surface: #0f3a3c;
+  --t-surface-alt: #174c4a;
+  --t-ink: #fbeed6;
+  --t-ink-muted: #c3d9cb;
+  --t-border: rgba(251, 238, 214, 0.2);
+  --t-border-strong: rgba(251, 238, 214, 0.42);
+  --t-accent: #fbeed6;
+  --t-accent-ink: #1d1014;
+  --t-tape: rgba(251, 238, 214, 0.45);
+  --t-frame-line: rgba(207, 227, 196, 0.26);
+}
+
+[data-world='receipt'] {
+  --t-bg: #ff5c9a;
+  --t-surface: #fbfaf2;
+  --t-surface-alt: #ece5d5;
+  --t-ink: #14110e;
+  --t-ink-muted: #5e5a52;
+  --t-border: rgba(20, 17, 14, 0.22);
+  --t-border-strong: rgba(20, 17, 14, 0.85);
+  --t-accent: #b9f53d;
+  --t-accent-ink: #14110e;
+  --t-tape: rgba(185, 245, 61, 0.65);
+  --t-frame-line: rgba(20, 17, 14, 0.25);
+}
+
+[data-world='paper'] {
+  --t-bg: #f5f0e6;
+  --t-surface: #fffdf8;
+  --t-surface-alt: #ece4d6;
+  --t-ink: #161310;
+  --t-ink-muted: #5c5347;
+  --t-border: rgba(22, 19, 16, 0.11);
+  --t-border-strong: rgba(22, 19, 16, 0.24);
+  --t-accent: #161310;
+  --t-accent-ink: #fffdf8;
+  --t-tape: rgba(222, 212, 194, 0.76);
+  --t-frame-line: rgba(168, 132, 68, 0.36);
+}
+
+[data-world='mixtape'] {
+  --t-bg: #111012;
+  --t-surface: #1a181b;
+  --t-surface-alt: #242126;
+  --t-ink: #f4f0e8;
+  --t-ink-muted: #a9a299;
+  --t-border: rgba(244, 240, 232, 0.13);
+  --t-border-strong: rgba(236, 108, 166, 0.44);
+  --t-accent: #ec6ca6;
+  --t-accent-ink: #160a10;
+  --t-tape: rgba(236, 108, 166, 0.42);
+  --t-frame-line: rgba(236, 108, 166, 0.26);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-body);
+  background-color: var(--t-bg);
+  color: var(--t-ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tab {
+  font-family: var(--font-mono);
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-rc {
+  font-family: var(--font-rc);
+  font-stretch: 76%;
+}
+
+/* Paper Desk grid & Mixtape canvas textures */
+.paper-desk-bg {
+  background-color: #f5f0e6;
+  background-image:
+    radial-gradient(ellipse at 12% 16%, rgba(255, 255, 255, 0.72) 0%, transparent 52%),
+    radial-gradient(ellipse at 88% 82%, rgba(226, 208, 178, 0.42) 0%, transparent 50%),
+    linear-gradient(to right, rgba(112, 89, 54, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(112, 89, 54, 0.065) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+}
+
+.mixtape-room-bg {
+  background-color: #111012;
+  background-image:
+    radial-gradient(ellipse at 74% 26%, rgba(44, 58, 72, 0.34) 0%, transparent 52%),
+    radial-gradient(ellipse at 18% 76%, rgba(236, 108, 166, 0.12) 0%, transparent 50%),
+    linear-gradient(160deg, #0e0d0f 0%, #141316 52%, #100f11 100%);
+}
+
+/* Editorial double vertical hairline rails */
+.editorial-rails::before,
+.editorial-rails::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-left: 1px solid var(--t-frame-line);
+  border-right: 1px solid var(--t-frame-line);
+  pointer-events: none;
+  z-index: 4;
+}
+.editorial-rails::before {
+  left: 16px;
+}
+.editorial-rails::after {
+  right: 16px;
+}
+@media (max-width: 768px) {
+  .editorial-rails::before,
+  .editorial-rails::after {
+    display: none;
+  }
+}
+
+/* Tactile peeled corner sticky-note effect */
+.peel-card {
+  position: relative;
+}
+.peel-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(
+    225deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.24) 42%,
+    rgba(0, 0, 0, 0.18) 50%,
+    transparent 51%
+  );
+  border-top-left-radius: 9px;
+  box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom right;
+}
+.peel-card:hover::after {
+  transform: scale(1.2);
+}
+
+.masking-tape {
+  position: absolute;
+  background: var(--t-tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.09);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ticket-edge-top {
+  background-image:
+    linear-gradient(135deg, transparent 50%, #fbfaf2 50%),
+    linear-gradient(225deg, transparent 50%, #fbfaf2 50%);
+  background-size: 14px 10px;
+  background-repeat: repeat-x;
+  height: 10px;
+}
+
+.ticket-edge-bottom {
+  background-image:
+    linear-gradient(45deg, transparent 50%, #fbfaf2 50%),
+    linear-gradient(315deg, transparent 50%, #fbfaf2 50%);
+  background-size: 14px 10px;
+  background-repeat: repeat-x;
+  height: 10px;
+}
+
+/* Keyframes */
+@keyframes ln-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(0, -7px, 0) rotate(1.3deg);
+  }
+  70% {
+    transform: translate3d(0, 5px, 0) rotate(-1.1deg);
+  }
+}
+@keyframes ln-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.56;
+  }
+}
+@keyframes ln-flicker {
+  0%,
+  100%,
+  46%,
+  54% {
+    opacity: 1;
+  }
+  49% {
+    opacity: 0.42;
+  }
+  72% {
+    opacity: 0.76;
+  }
+}
+@keyframes ln-ripple {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.72);
+  }
+}
+@keyframes rc-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ln-bob {
+  animation: ln-bob 8s ease-in-out infinite;
+}
+.ln-glow-1 {
+  animation: ln-breathe 6s ease-in-out infinite;
+}
+.ln-glow-2 {
+  animation: ln-breathe 10s ease-in-out infinite;
+}
+.ln-glow-3 {
+  animation: ln-flicker 4.5s linear infinite;
+}
+.ln-glow-4 {
+  animation: ln-breathe 4.2s ease-in-out infinite;
+}
+.ln-ripple {
+  animation: ln-ripple 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rc-blink {
+  animation: rc-blink 1s linear infinite;
+}
+.animate-reel {
+  animation: slow-spin 13s linear infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
