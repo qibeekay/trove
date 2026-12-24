@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/*.ts": {
+      "includeFiles": "{server/internal/og/fonts/*.ttf,node_modules/@resvg/resvg-wasm/*.wasm}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "/api/v1?route=:path*"
+    },
+    {
+      "source": "/og/:handle/mixtape.png",
+      "destination": "/api/og?handle=:handle&kind=mixtape"
+    },
+    {
+      "source": "/og/:target",
+      "destination": "/api/og?target=:target"
+    },
+    {
+      "source": "/(claim|recover|inbox|share)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:handle/sent",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:handle/mixtape",
+      "destination": "/api/meta?handle=:handle&kind=mixtape"
+    },
+    {
+      "source": "/:handle((?!api|og|assets|favicon\\.svg|index\\.html)[^/.]+)",
+      "destination": "/api/meta?handle=:handle&kind=message"
+    }
+  ]
+}

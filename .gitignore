@@ -1,6 +1,10 @@
 node_modules
 dist
 dist-ssr
+server/trove-server.exe
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
 *.local
 .env
 .env.local
