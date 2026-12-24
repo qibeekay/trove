@@ -124,16 +124,16 @@ function buildPeeledStickySvg(
   }
 
   const kicker = space
-    ? truncate(`FOR ${space.displayName.toUpperCase()}  ·  ANONYMOUS OR WITH A CLUE`, 50)
-    : '2026 -> 2027 WISHES, MEMORIES & SPOTIFY MIXTAPES'
-  const line1 = space ? 'Before 2026 ends, tell me' : 'Somebody left a light on'
-  const line2 = space ? 'something honest.' : 'for your 2027.'
+    ? truncate(`FOR ${space.displayName.toUpperCase()}  ·  FULL CHEST OR HIDE FACE`, 50)
+    : 'HONEST NOTES, SECRET CLUES & SPOTIFY MIXTAPES'
+  const line1 = space ? 'Tell me something honest' : 'Somebody left a light on'
+  const line2 = space ? '(or drop a small clue).' : 'for you.'
   const sub = space
     ? truncate(
-        `Leave a 2027 wish, a favorite memory, or a playful clue (${space.activity.total} sent so far).`,
+        `Drop a good wish, sweet memory, or secret gist (${space.activity.total} sent so far).`,
         74
       )
-    : 'Claim your personal link in 10 seconds. No sign-in required.'
+    : 'Claim your personal link in 10 seconds — quick open or login.'
   const linkLabel = space ? `${host}/${space.handle}` : host
 
   // Sticky note box centered at (600, 318), size 910x412 (x=145..1055, y=112..524), bottom-right peeled corner 48px
@@ -201,7 +201,7 @@ function buildPeeledStickySvg(
   }
 
   <text x="74" y="58" fill="${topInk}" font-family="Plus Jakarta Sans" font-weight="700" font-size="28">Trove</text>
-  <text x="1126" y="56" text-anchor="end" fill="${topMuted}" font-family="Plus Jakarta Sans" font-weight="500" font-size="19">2026 -&gt; 2027</text>
+  <text x="1126" y="56" text-anchor="end" fill="${topMuted}" font-family="Plus Jakarta Sans" font-weight="500" font-size="19">NOTES · CLUES · MIX</text>
 
   <g transform="rotate(-1.35 600 318)">
     <path d="${notePath}" fill="#FFA800" filter="url(#noteShadow)"/>
@@ -234,7 +234,7 @@ function buildRecordMixSvg(
   const suffix = linkKind === 'mixtape' ? '/mixtape' : ''
   const linkLabel = truncate(`${host}/${handle}${suffix}`, 30)
 
-  const chinTitle = linkKind === 'mixtape' ? '2027 Mixtape' : '2027 Liner Notes'
+  const chinTitle = linkKind === 'mixtape' ? 'The Mixtape' : 'Liner Notes'
   const chinSub =
     linkKind === 'mixtape'
       ? `${plCount} records · Add yours`
@@ -291,7 +291,7 @@ function buildRecordMixSvg(
   <rect width="1200" height="630" fill="url(#tealGlow)"/>
 
   <text x="64" y="54" fill="#F4EFE6" font-family="Plus Jakarta Sans" font-weight="700" font-size="28">Trove</text>
-  <text x="1136" y="52" text-anchor="end" fill="#9BAAB0" font-family="Plus Jakarta Sans" font-weight="500" font-size="18">2026 -&gt; 2027</text>
+  <text x="1136" y="52" text-anchor="end" fill="#9BAAB0" font-family="Plus Jakarta Sans" font-weight="500" font-size="18">RECORD MIX</text>
 
   <!-- Peeking Metallic Bronze-Gold Grooved Vinyl Disc -->
   <g filter="url(#deepShadow)">
@@ -357,15 +357,15 @@ function buildReceiptSvg(space: SpacePublic | null, origin: string): string {
   </defs>
   <rect width="1200" height="630" fill="url(#roseBg)"/>
   <text x="74" y="58" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="700" font-size="28">Trove</text>
-  <text x="1126" y="56" text-anchor="end" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="700" font-size="19">2026 -&gt; 2027</text>
+  <text x="1126" y="56" text-anchor="end" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="700" font-size="19">NO REFUNDS</text>
 
   <g transform="rotate(-1.0 600 320)">
     <rect x="164" y="128" width="900" height="412" rx="4" fill="#C22360"/>
     <rect x="150" y="114" width="900" height="412" rx="4" fill="#FBFAF2"/>
-    <text x="208" y="176" fill="#5E5A52" font-family="Plus Jakarta Sans" font-weight="700" font-size="17">${escXml(truncate(`${ownerUpper} 2026 TAB  ·  NO REFUNDS, NO EXCHANGES`, 54))}</text>
-    <text x="208" y="254" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="800" font-size="52">Before 2026 ends, tell me</text>
-    <text x="208" y="316" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="800" font-size="52">something honest.</text>
-    <text x="208" y="390" fill="#5E5A52" font-family="Plus Jakarta Sans" font-weight="500" font-size="22">${escXml(`Ring up a 2027 wish, memory, or secret clue (${total} items on tab).`)}</text>
+    <text x="208" y="176" fill="#5E5A52" font-family="Plus Jakarta Sans" font-weight="700" font-size="17">${escXml(truncate(`${ownerUpper} TAB  ·  NO REFUNDS, NO STORIES`, 54))}</text>
+    <text x="208" y="254" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="800" font-size="52">Tell me something honest</text>
+    <text x="208" y="316" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="800" font-size="52">(full chest or hide face).</text>
+    <text x="208" y="390" fill="#5E5A52" font-family="Plus Jakarta Sans" font-weight="500" font-size="22">${escXml(`Ring up a wish, sweet memory, or secret clue (${total} items on tab).`)}</text>
     <text x="208" y="466" fill="#14110E" font-family="Plus Jakarta Sans" font-weight="700" font-size="19">${escXml(truncate(linkLabel, 48))}</text>
   </g>
 </svg>`
@@ -385,28 +385,28 @@ export function injectMetaHtml(
   origin: string,
   linkKind: 'message' | 'mixtape'
 ): string {
-  let title = 'Trove — 2026 → 2027 Wishes, Memories & Playlists'
+  let title = 'Trove — Honest Notes, Secret Clues & Spotify Mixtapes'
   let desc =
-    'Claim your personal link, morph your ritual theme, and collect year-end wishes, clues, and Spotify playlists.'
-  let imgUrl = `${origin}/og/default.png?v=3`
+    'Claim your personal link, morph your theme, and collect honest wishes, secret clues, and Spotify playlists.'
+  let imgUrl = `${origin}/og/default.png?v=4`
   let pageUrl = `${origin}/`
 
   if (space) {
     if (linkKind === 'mixtape') {
-      title = `Drop a Spotify song or playlist on ${space.displayName}’s 2027 Mixtape — Trove`
-      desc = `Recommend a Spotify song, album, or playlist for ${space.displayName}’s 2027 Mixtape (${space.activity.playlists} pressed so far) and sign the liner notes.`
-      imgUrl = `${origin}/og/${space.handle}/mixtape.png?v=3&theme=${space.theme}&p=${space.activity.playlists}`
+      title = `Drop a Spotify song or playlist on ${space.displayName}’s Mixtape — Trove`
+      desc = `Recommend a Spotify song, album, or playlist for ${space.displayName}’s Mixtape (${space.activity.playlists} pressed so far) and sign the liner notes.`
+      imgUrl = `${origin}/og/${space.handle}/mixtape.png?v=4&theme=${space.theme}&p=${space.activity.playlists}`
       pageUrl = `${origin}/${space.handle}/mixtape`
     } else {
       const themeLabel: Record<ThemeId, string> = {
         lanterns: 'night sky',
-        receipt: '2026 receipt tab',
+        receipt: 'receipt tab',
         paper: 'paper desk',
-        mixtape: '2027 crate',
+        mixtape: 'cassette crate',
       }
-      title = `Leave a 2027 wish or secret clue for ${space.displayName} — Trove`
-      desc = `Send an anonymous note, playful clue, or 2026 memory to ${space.displayName}’s ${themeLabel[space.theme] || 'Trove'} (${space.activity.total} notes so far).`
-      imgUrl = `${origin}/og/${space.handle}.png?v=3&kind=message&theme=${space.theme}&n=${space.activity.total}`
+      title = `Leave an honest note or secret clue for ${space.displayName} — Trove`
+      desc = `Talk am with full chest, drop a small clue, or hide face on ${space.displayName}’s ${themeLabel[space.theme] || 'Trove'} (${space.activity.total} notes so far).`
+      imgUrl = `${origin}/og/${space.handle}.png?v=4&kind=message&theme=${space.theme}&n=${space.activity.total}`
       pageUrl = `${origin}/${space.handle}`
     }
   }

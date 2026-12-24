@@ -174,7 +174,7 @@ export function LanternRevealModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Lantern from ${getSenderLabel(message, 'someone unsigned', !isOwner)}`}
+      aria-label={`Lantern from ${getSenderLabel(message, 'somebody wey hide face', !isOwner)}`}
       className="fixed inset-0 z-50 select-none font-ln"
       style={{ visibility: hidden ? 'hidden' : 'visible' }}
     >

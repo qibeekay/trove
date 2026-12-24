@@ -1,17 +1,16 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Camera,
-  Check,
-  Copy,
   EyeOff,
   FolderHeart,
   HelpCircle,
-  KeyRound,
   Music2,
   Settings,
   Share2,
   Star,
 } from 'lucide-react'
+import { ClaimAndLoginCard } from '../../components/ClaimAndLoginCard'
 import { DoodleArt } from '../../components/DoodleArt'
 import { DualLinkShareBar } from '../../components/DualLinkShareBar'
 import { OwnerPlaylistsDeck } from '../../components/OwnerPlaylistsDeck'
@@ -73,13 +72,31 @@ export function PaperHome(props: HomeScreenProps) {
         sound={sound}
         onToggleSound={onToggleSound}
         rightCta={
-          <button
-            type="button"
-            onClick={activeHandle ? onOpenInbox : onClaim}
-            className="cursor-pointer rounded-md bg-[#161310] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:opacity-90"
-          >
-            {activeHandle ? `My Vault (${activeHandle})` : 'Claim your link'}
-          </button>
+          activeHandle ? (
+            <button
+              type="button"
+              onClick={onOpenInbox}
+              className="cursor-pointer rounded-md bg-[#161310] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:opacity-90"
+            >
+              My Vault ({activeHandle})
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/claim?tab=login"
+                className="cursor-pointer rounded-md border border-black/20 bg-[#fffdf8] px-3.5 py-2 text-xs font-semibold text-[#161310] hover:bg-black/5"
+              >
+                Log in
+              </Link>
+              <button
+                type="button"
+                onClick={onClaim}
+                className="cursor-pointer rounded-md bg-[#161310] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:opacity-90"
+              >
+                Claim your link
+              </button>
+            </div>
+          )
         }
       />
 
@@ -88,13 +105,13 @@ export function PaperHome(props: HomeScreenProps) {
         <section className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <p className="mb-3 text-sm font-medium text-[#5c5347]">
-              2026 to 2027 Edition · No sign-in required
+              Notes, Clues & Mixtapes · Quick Open or Password Login
             </p>
             <h1
               className="font-display font-medium leading-[1.03] tracking-[-0.035em]"
               style={{ fontSize: 'clamp(2.5rem, 5.2vw, 4.5rem)' }}
             >
-              Close 2026 with notes worth keeping.
+              Collect honest notes worth keeping.
             </h1>
           </div>
 
@@ -163,8 +180,8 @@ export function PaperHome(props: HomeScreenProps) {
               <DoodleArt doodle="arc" stroke="#110918" />
             </div>
             <div className="flex items-end justify-between">
-              <span className="font-display text-lg font-semibold">Anonymous & Clues</span>
-              <span className="text-xs font-semibold opacity-75">Hint or emoji →</span>
+              <span className="font-display text-lg font-semibold">Hide Face or Clues</span>
+              <span className="text-xs font-semibold opacity-75">Full chest or hint →</span>
             </div>
           </button>
 
@@ -179,7 +196,7 @@ export function PaperHome(props: HomeScreenProps) {
               <DoodleArt doodle="bounce" stroke="#1B1202" />
             </div>
             <div className="flex items-end justify-between">
-              <span className="font-display text-lg font-semibold">2027 Wishes & Cards</span>
+              <span className="font-display text-lg font-semibold">Wishes, Gist & Cards</span>
               <span className="text-xs font-semibold opacity-75">1080×1920 & 1:1 →</span>
             </div>
           </button>
@@ -265,32 +282,7 @@ export function PaperHome(props: HomeScreenProps) {
 }
 
 export function PaperClaim(props: ClaimScreenProps) {
-  const {
-    handle,
-    onChangeHandle,
-    displayName,
-    onChangeDisplayName,
-    email,
-    onChangeEmail,
-    checkStatus,
-    isDemoHandle,
-    suggestions,
-    submitting,
-    error,
-    claimed,
-    onSubmitClaim,
-    onOpenDemoInbox,
-    onContinueToInbox,
-    onCopyRecovery,
-    copiedRecovery,
-    onBackHome,
-    phase,
-    sound,
-    onToggleSound,
-    worlds,
-    onSwitch,
-    onPreloadWorld,
-  } = props
+  const { claimed, authTab, onBackHome, phase, sound, onToggleSound, worlds, onSwitch, onPreloadWorld } = props
 
   return (
     <div className="relative min-h-dvh text-[#161310]">
@@ -308,167 +300,19 @@ export function PaperClaim(props: ClaimScreenProps) {
         <div className="peel-card rounded-2xl border border-black/15 bg-[#fffdf8] p-7 shadow-xl sm:p-9">
           <span className="masking-tape -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-1" />
           <p className="text-xs font-semibold uppercase tracking-wider text-[#5c5347]">
-            Zero Sign-In · Guest Recovery Key Included
+            Two Ways to Open · Password Login or Quick Username
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            {claimed ? 'Your paper desk is ready.' : 'Claim your personal link.'}
+            {claimed
+              ? 'Your paper desk is ready.'
+              : authTab === 'login'
+                ? 'Log in to your paper desk.'
+                : 'Claim your personal link.'}
           </h1>
 
-          {claimed ? (
-            <div className="mt-6 space-y-5">
-              <div className="rounded-xl bg-[#FFB81C] p-4 text-[#1B1202]">
-                <p className="text-xs font-bold uppercase opacity-75">Public share link</p>
-                <p className="mt-0.5 font-mono-tab text-lg font-bold">
-                  {publicLinkDisplay(claimed.space.handle)}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-dashed border-black/30 bg-[#f5f0e6] p-4">
-                <div className="flex items-center gap-2 font-bold">
-                  <KeyRound className="size-4" />
-                  <span className="text-xs uppercase">Private Recovery Link (Save this!)</span>
-                </div>
-                <p className="mt-1 text-xs text-[#5c5347]">
-                  Bookmark or copy this link to access your private inbox from any other device.
-                </p>
-                <p className="mt-2 truncate rounded bg-black/10 px-3 py-2 font-mono-tab text-[11px]">
-                  {typeof window !== 'undefined'
-                    ? `${window.location.origin}${claimed.recoveryPath}`
-                    : claimed.recoveryPath}
-                </p>
-                <button
-                  type="button"
-                  onClick={onCopyRecovery}
-                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-black/25 bg-[#fffdf8] px-3.5 py-2 text-xs font-bold"
-                >
-                  {copiedRecovery ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                  {copiedRecovery ? 'Copied!' : 'Copy private recovery link'}
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={onContinueToInbox}
-                className="w-full cursor-pointer rounded-xl bg-[#161310] py-3.5 text-sm font-bold text-[#fffdf8]"
-              >
-                Open {claimed.space.displayName}’s desk →
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (checkStatus === 'free' && !submitting) onSubmitClaim()
-              }}
-              className="mt-6 space-y-5"
-            >
-              <div>
-                <label className="text-xs font-bold uppercase text-[#5c5347]">1. Your handle</label>
-                <div className="mt-1.5 flex h-12 items-center rounded-xl border border-black/25 bg-[#f5f0e6] px-3.5 font-mono-tab text-sm">
-                  <span className="opacity-60">trove/</span>
-                  <input
-                    value={handle}
-                    onChange={(e) => onChangeHandle(e.target.value)}
-                    placeholder="amara"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    className="h-full min-w-0 flex-1 bg-transparent font-bold outline-none"
-                  />
-                </div>
-                <p className="mt-1 text-xs font-medium text-[#5c5347]">
-                  {checkStatus === 'free' && `✓ trove/${handle} is free!`}
-                  {checkStatus === 'taken' && `trove/${handle} is already claimed.`}
-                  {checkStatus === 'short' && 'At least 3 characters.'}
-                  {checkStatus === 'checking' && 'Checking availability…'}
-                </p>
-
-                {isDemoHandle && (
-                  <button
-                    type="button"
-                    onClick={onOpenDemoInbox}
-                    className="mt-2 cursor-pointer rounded-lg bg-[#FFB81C] px-3.5 py-2 text-xs font-bold text-[#1B1202]"
-                  >
-                    Open demo vault for trove/{handle} →
-                  </button>
-                )}
-
-                {suggestions.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {suggestions.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => onChangeHandle(s)}
-                        className="cursor-pointer rounded-md border border-black/20 px-2.5 py-1 text-xs font-semibold"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="text-xs font-bold uppercase text-[#5c5347]">
-                    2. Display name
-                  </label>
-                  <input
-                    value={displayName}
-                    onChange={(e) => onChangeDisplayName(e.target.value)}
-                    placeholder="Amara"
-                    className="mt-1 h-11 w-full rounded-xl border border-black/20 bg-transparent px-3.5 text-sm font-medium outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold uppercase text-[#5c5347]">
-                    Optional email
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => onChangeEmail(e.target.value)}
-                    placeholder="Optional"
-                    className="mt-1 h-11 w-full rounded-xl border border-black/20 bg-transparent px-3.5 text-sm outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-xs font-bold uppercase text-[#5c5347]">
-                  3. Starting ritual theme
-                </span>
-                <div className="mt-1.5 grid grid-cols-2 gap-2">
-                  {worlds.map((w) => (
-                    <button
-                      key={w.id}
-                      type="button"
-                      onMouseEnter={() => onPreloadWorld(w.id)}
-                      onClick={() => onSwitch(w.id)}
-                      className={`flex cursor-pointer items-center gap-2 rounded-xl border p-2.5 text-xs font-bold ${
-                        w.id === 'paper'
-                          ? 'border-[#161310] bg-[#161310] text-[#fffdf8]'
-                          : 'border-black/15 bg-[#f5f0e6]'
-                      }`}
-                    >
-                      <WorldMark id={w.id} className="size-4" />
-                      {w.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
-
-              <button
-                type="submit"
-                disabled={checkStatus !== 'free' || submitting}
-                className="w-full cursor-pointer rounded-xl bg-[#161310] py-3.5 text-sm font-bold text-[#fffdf8] disabled:opacity-40"
-              >
-                {submitting ? 'Setting up desk…' : 'Claim link — no sign-in needed →'}
-              </button>
-            </form>
-          )}
+          <div className="mt-6">
+            <ClaimAndLoginCard {...props} />
+          </div>
         </div>
       </main>
     </div>
@@ -616,7 +460,7 @@ export function PaperSent(props: SentScreenProps) {
           Pinned to {space.displayName}’s desk!
         </h1>
         <p className="text-sm text-[#5c5347]">
-          Tucked safely inside {space.displayName}’s private vault for 2027.
+          Tucked safely inside {space.displayName}’s private vault.
         </p>
 
         <div
@@ -818,7 +662,7 @@ export function PaperInbox(props: InboxScreenProps) {
             onClick={() => setFolder('memory')}
           />
           <TactileFolder
-            title="Anonymous"
+            title="Hide Face"
             count={messages.filter((m) => m.senderMode === 'anonymous').length}
             color="#C0A8FF"
             backColor="#8B5CF6"
@@ -973,6 +817,7 @@ export function PaperInbox(props: InboxScreenProps) {
         onSeedSample={onSeedSample}
         onViewVisitorPage={onViewVisitorPage}
         onSwitchLink={onSwitchLink}
+        onLogout={props.onLogout}
       />
 
       <ReportDialog

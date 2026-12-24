@@ -1,15 +1,13 @@
 import { useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
-  Copy,
   EyeOff,
   Flame,
   FolderHeart,
   HelpCircle,
-  KeyRound,
   Music2,
   Settings,
   Share2,
@@ -17,6 +15,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
+import { ClaimAndLoginCard } from '../../components/ClaimAndLoginCard'
 import { DualLinkShareBar } from '../../components/DualLinkShareBar'
 import { OwnerPlaylistsDeck } from '../../components/OwnerPlaylistsDeck'
 import { RecoveryKeyModal } from '../../components/RecoveryKeyModal'
@@ -26,7 +25,6 @@ import { TactileFolder } from '../../components/TactileFolder'
 import { VisitorNoteComposer } from '../../components/VisitorNoteComposer'
 import { VisitorSpotifySection } from '../../components/VisitorSpotifySection'
 import { getSenderLabel, lanternVariantStop, publicLinkDisplay } from '../../data/catalog'
-import { WorldMark } from '../../stage/WorldMark'
 import { slotProps } from '../../types/trove'
 import type {
   ClaimScreenProps,
@@ -123,7 +121,7 @@ function FloatingSkyLantern({
     >
       <button
         type="button"
-        aria-label={`Open the lantern from ${getSenderLabel(message, 'someone unsigned', revealBylineHint)}`}
+        aria-label={`Open the lantern from ${getSenderLabel(message, 'somebody wey hide face', revealBylineHint)}`}
         onClick={onOpen}
         style={{
           visibility: hidden ? 'hidden' : 'visible',
@@ -271,13 +269,12 @@ export function LanternHome(props: HomeScreenProps) {
                 >
                   Demo sky
                 </button>
-                <button
-                  type="button"
-                  onClick={onClaim}
-                  className="hidden h-10 cursor-pointer rounded-full border border-ln-cream/40 px-4 text-base font-bold text-ln-cream transition-colors hover:bg-ln-sky-3 sm:inline-flex sm:items-center"
+                <Link
+                  to="/claim?tab=login"
+                  className="inline-flex h-10 cursor-pointer items-center rounded-full border border-ln-cream/45 bg-ln-deep/65 px-4 text-sm font-bold text-ln-cream transition-colors hover:bg-ln-sky-3 sm:text-base"
                 >
-                  Sign in
-                </button>
+                  Log in
+                </Link>
               </>
             )}
             <button
@@ -304,7 +301,7 @@ export function LanternHome(props: HomeScreenProps) {
             Somebody left a light on for you.
           </h1>
           <p className="mt-2 text-[17px] leading-snug text-ln-mist lg:mt-5 lg:max-w-[340px] lg:text-[22px]">
-            Friends send 2027 wishes, clues & playlists to your link. Tap a lantern.
+            Friends float honest notes, secret clues & playlists to your link. Tap a lantern.
           </p>
         </div>
 
@@ -370,12 +367,19 @@ export function LanternHome(props: HomeScreenProps) {
               ) : (
                 <>
                   Your own sky, in ten seconds ·{' '}
+                  <Link
+                    to="/claim?tab=login"
+                    className="underline underline-offset-4 hover:text-ln-cream"
+                  >
+                    log in
+                  </Link>{' '}
+                  ·{' '}
                   <button
                     type="button"
                     onClick={() => onExploreDemo('mara')}
                     className="cursor-pointer underline underline-offset-4 hover:text-ln-cream"
                   >
-                    or explore Mara’s demo sky
+                    try Mara’s demo
                   </button>
                 </>
               )}
@@ -393,7 +397,7 @@ export function LanternHome(props: HomeScreenProps) {
                 Separate Soundtrack Link · trove/handle/mixtape
               </p>
               <h2 className="text-3xl italic sm:text-4xl">
-                Friends also press Spotify records for your 2027
+                Friends also press Spotify records for your Mixtape
               </h2>
             </div>
           </div>
@@ -414,33 +418,7 @@ export function LanternHome(props: HomeScreenProps) {
 }
 
 export function LanternClaim(props: ClaimScreenProps) {
-  const {
-    handle,
-    onChangeHandle,
-    displayName,
-    onChangeDisplayName,
-    email,
-    onChangeEmail,
-    checkStatus,
-    isDemoHandle,
-    suggestions,
-    submitting,
-    error,
-    claimed,
-    onSubmitClaim,
-    onOpenDemoInbox,
-    onContinueToInbox,
-    onCopyRecovery,
-    copiedRecovery,
-    onBackHome,
-    phase,
-    sound,
-    onToggleSound,
-    worlds,
-    onSwitch,
-    onPreloadWorld,
-    play,
-  } = props
+  const { checkStatus, claimed, authTab, onBackHome, phase, sound, onToggleSound } = props
 
   return (
     <div className="relative min-h-dvh font-ln text-ln-cream">
@@ -450,15 +428,19 @@ export function LanternClaim(props: ClaimScreenProps) {
       <main className="relative z-10 mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 px-5 py-10 md:px-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
           <p className="text-xs font-bold uppercase tracking-widest text-ln-mist">
-            Zero Sign-In Required
+            Two Ways to Open · Password or Quick Username
           </p>
           <h1 className="text-balance text-4xl italic leading-[1.04] sm:text-6xl">
-            {claimed ? 'Your night sky is lit.' : 'Name your night sky.'}
+            {claimed
+              ? 'Your night sky is lit.'
+              : authTab === 'login'
+                ? 'Welcome back to your sky.'
+                : 'Name your night sky.'}
           </h1>
           <p className="text-lg text-ln-mist">
             {claimed
-              ? 'Save your private recovery key below so you can open your lantern inbox from any device.'
-              : 'Pick your handle and ritual theme. Guests immediately get a private recovery link — email is completely optional.'}
+              ? 'Share your link on WhatsApp Status, Instagram, or X and watch the lanterns float in.'
+              : 'Save with a simple username & password so you fit log in on any device, or open sharp-sharp with just a username.'}
           </p>
           <div className="w-28 pt-2">
             <span className="ln-bob block">
@@ -468,173 +450,7 @@ export function LanternClaim(props: ClaimScreenProps) {
         </div>
 
         <div className="rounded-3xl border border-ln-cream/30 bg-ln-deep/85 p-6 shadow-2xl backdrop-blur-xs sm:p-8 lg:col-span-7">
-          {claimed ? (
-            <div className="space-y-5">
-              <div className="rounded-2xl bg-ln-cream p-4 text-ln-ink">
-                <p className="text-xs font-bold uppercase tracking-wider opacity-70">
-                  Your public shareable link
-                </p>
-                <p className="mt-1 text-2xl font-bold">{publicLinkDisplay(claimed.space.handle)}</p>
-              </div>
-
-              <div className="rounded-2xl border border-dashed border-ln-cream/60 bg-ln-sky-1/70 p-4">
-                <div className="flex items-center gap-2 text-ln-1-core">
-                  <KeyRound className="size-4" />
-                  <p className="text-sm font-bold uppercase tracking-wider">
-                    Private Recovery Link (Save this!)
-                  </p>
-                </div>
-                <p className="mt-1 text-sm text-ln-mist">
-                  Since no password was needed, this link is your private key to open your inbox on
-                  another phone or browser.
-                </p>
-                <p className="mt-2 truncate rounded-lg bg-black/30 px-3 py-2 font-mono-tab text-xs">
-                  {typeof window !== 'undefined'
-                    ? `${window.location.origin}${claimed.recoveryPath}`
-                    : claimed.recoveryPath}
-                </p>
-                <button
-                  type="button"
-                  onClick={onCopyRecovery}
-                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ln-cream px-4 py-2 text-sm font-bold hover:bg-ln-cream hover:text-ln-ink"
-                >
-                  {copiedRecovery ? <Check className="size-4" /> : <Copy className="size-4" />}
-                  {copiedRecovery ? 'Recovery link copied!' : 'Copy private recovery link'}
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  play('keep')
-                  onContinueToInbox()
-                }}
-                className="h-13 w-full cursor-pointer rounded-full bg-ln-cream text-xl font-bold text-ln-ink hover:bg-white"
-              >
-                Enter {claimed.space.displayName}’s sky →
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (checkStatus === 'free' && !submitting) {
-                  play('keep')
-                  onSubmitClaim()
-                }
-              }}
-              className="space-y-5"
-            >
-              <div>
-                <label className="text-sm font-bold text-ln-mist">1. Choose your personal link</label>
-                <div className="mt-1.5 flex h-14 items-center rounded-2xl bg-ln-cream px-4 text-xl text-ln-ink">
-                  <span className="opacity-65">trove/</span>
-                  <input
-                    value={handle}
-                    onChange={(e) => onChangeHandle(e.target.value)}
-                    placeholder="mara"
-                    autoCapitalize="none"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="h-full min-w-0 flex-1 bg-transparent font-bold outline-none"
-                  />
-                </div>
-                <p className="mt-1.5 text-sm text-ln-mist">
-                  {checkStatus === 'free' && `✓ trove/${handle} is available!`}
-                  {checkStatus === 'checking' && 'Checking the night sky…'}
-                  {checkStatus === 'short' && 'Use 3 or more letters, numbers, or dashes.'}
-                  {checkStatus === 'taken' && `Someone already lit trove/${handle}.`}
-                  {checkStatus === 'reserved' && `trove/${handle} is reserved.`}
-                </p>
-
-                {isDemoHandle && (
-                  <button
-                    type="button"
-                    onClick={onOpenDemoInbox}
-                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ln-1-core px-4 py-1.5 text-sm font-bold text-ln-1-core hover:bg-ln-1-core hover:text-ln-ink"
-                  >
-                    Explore demo inbox for trove/{handle} →
-                  </button>
-                )}
-
-                {suggestions.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {suggestions.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => onChangeHandle(s)}
-                        className="cursor-pointer rounded-full border border-ln-cream/50 px-3 py-1 text-xs font-bold hover:bg-ln-cream hover:text-ln-ink"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-sm font-bold text-ln-mist">2. Display name</label>
-                  <input
-                    value={displayName}
-                    onChange={(e) => onChangeDisplayName(e.target.value)}
-                    placeholder={handle ? handle.charAt(0).toUpperCase() + handle.slice(1) : 'Mara'}
-                    className="mt-1 h-11 w-full rounded-xl border border-ln-cream/35 bg-ln-sky-1/70 px-3.5 text-base outline-none focus:border-ln-cream"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-bold text-ln-mist">
-                    Optional backup email
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => onChangeEmail(e.target.value)}
-                    placeholder="Optional — skip if you like"
-                    className="mt-1 h-11 w-full rounded-xl border border-ln-cream/35 bg-ln-sky-1/70 px-3.5 text-base outline-none focus:border-ln-cream"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-sm font-bold text-ln-mist">
-                  3. Pick your starting ritual theme (morphs live!)
-                </span>
-                <div className="mt-2 grid grid-cols-2 gap-2.5">
-                  {worlds.map((w) => {
-                    const current = w.id === 'lanterns'
-                    return (
-                      <button
-                        key={w.id}
-                        type="button"
-                        onMouseEnter={() => onPreloadWorld(w.id)}
-                        onClick={() => onSwitch(w.id)}
-                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 text-left transition-colors ${
-                          current
-                            ? 'border-ln-cream bg-ln-cream text-ln-ink'
-                            : 'border-ln-cream/30 bg-ln-sky-1/60 hover:bg-ln-sky-3'
-                        }`}
-                      >
-                        <WorldMark id={w.id} className="size-5 shrink-0" />
-                        <span className="truncate text-base font-bold">{w.name}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {error && <p className="text-sm font-bold text-rose-300">{error}</p>}
-
-              <button
-                type="submit"
-                disabled={checkStatus !== 'free' || submitting}
-                className="h-13 w-full cursor-pointer rounded-full bg-ln-cream text-xl font-bold text-ln-ink transition-opacity hover:bg-white disabled:opacity-45"
-              >
-                {submitting ? 'Lighting your sky…' : 'Claim link without sign-in →'}
-              </button>
-            </form>
-          )}
+          <ClaimAndLoginCard {...props} />
         </div>
       </main>
     </div>
@@ -716,7 +532,7 @@ export function LanternLink(props: VisitorLinkScreenProps) {
             </p>
             <h1 className="text-4xl italic leading-[1.03] sm:text-6xl">
               {linkMode === 'mixtape'
-                ? `${space.displayName}’s 2027 soundtrack`
+                ? `${space.displayName}’s soundtrack`
                 : `${space.displayName}’s night sky`}
             </h1>
             <p className="text-lg text-ln-mist">
@@ -1062,7 +878,7 @@ export function LanternInbox(props: InboxScreenProps) {
             onClick={() => changeFilter('all')}
           />
           <TactileFolder
-            title="2027 Wishes"
+            title="Good Wishes"
             count={messages.filter((m) => m.kind === 'wish').length}
             color="#4B8BFF"
             backColor="#1D4ED8"
@@ -1082,7 +898,7 @@ export function LanternInbox(props: InboxScreenProps) {
             onClick={() => changeFilter('memory')}
           />
           <TactileFolder
-            title="Anonymous"
+            title="Hide Face"
             count={messages.filter((m) => m.senderMode === 'anonymous').length}
             color="#C0A8FF"
             backColor="#8B5CF6"
@@ -1302,6 +1118,7 @@ export function LanternInbox(props: InboxScreenProps) {
         onSeedSample={onSeedSample}
         onViewVisitorPage={onViewVisitorPage}
         onSwitchLink={onSwitchLink}
+        onLogout={props.onLogout}
       />
 
       <ReportDialog

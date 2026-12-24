@@ -6,14 +6,14 @@ import { useSignalNumber } from '../../utils/sound'
 export function receiptPrice(msg: TroveMessage): string {
   if (msg.keptClose || msg.pinned) return 'PRICELESS'
   if (msg.kind === 'memory') return 'NO REFUNDS'
-  if (msg.kind === 'wish') return '2027.00'
+  if (msg.kind === 'wish') return '0.00 FREE'
   return '0.00 ODDLY'
 }
 
 export function receiptTag(msg: TroveMessage): string {
-  if (msg.kind === 'memory') return '2026 MEMORY'
-  if (msg.kind === 'wish') return '2027 ORDER'
-  return 'HOUSE NOTE'
+  if (msg.kind === 'memory') return 'CORE MEMORY'
+  if (msg.kind === 'wish') return 'GOOD WISH'
+  return 'GIST / NOTE'
 }
 
 const TREATMENTS: Record<number, string> = {
@@ -36,7 +36,7 @@ export function ReceiptObject({ message, u, open = false, favourite }: ObjectPro
       <div style={{ opacity: inkOpacity }} className="flex h-[62px] items-center gap-3 px-4">
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 text-sm font-bold uppercase leading-5">
-            <span className="truncate">{getSenderLabel(message, 'NAME WITHHELD')}</span>
+            <span className="truncate">{getSenderLabel(message, 'NO NAME (GHOST)')}</span>
             {(favourite || message.keptClose) && (
               <Star aria-label="Starred" className="size-3.5 shrink-0 fill-current" />
             )}
@@ -97,10 +97,10 @@ export function PrintedReceiptBody({
       )}
       <p className="text-[11px] uppercase text-rc-faint">
         {message.senderMode === 'signed' && message.senderName
-          ? `SIGNED: ${message.senderName} · ${formatRelativeTime(message.createdAt)}`
+          ? `FULL CHEST: ${message.senderName} · ${formatRelativeTime(message.createdAt)}`
           : message.senderMode === 'clue'
-            ? `CUSTOMER LEFT A CLUE · ${formatRelativeTime(message.createdAt)}`
-            : `CUSTOMER DECLINED NAME · ${formatRelativeTime(message.createdAt)}`}
+            ? `CUSTOMER DROPPED CLUE · ${formatRelativeTime(message.createdAt)}`
+            : `HID FACE (NO NAME) · ${formatRelativeTime(message.createdAt)}`}
       </p>
     </div>
   )

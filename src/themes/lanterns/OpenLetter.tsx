@@ -128,10 +128,10 @@ export function OpenLetter({
 
 function formatLanternSignature(message: TroveMessage, revealUnmasked: boolean): string {
   if (message.senderMode === 'signed' && message.senderName) {
-    return `love, ${message.senderName}`
+    return `with full chest, ${message.senderName}`
   }
   if (message.senderMode === 'clue' && message.clueText && (message.clueRevealed || revealUnmasked)) {
-    return `no name, only a hint: “${message.clueText}”`
+    return `no name, just small clue: “${message.clueText}”`
   }
-  return 'someone who would rather not say'
+  return 'somebody wey hide face (no name)'
 }

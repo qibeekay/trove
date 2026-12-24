@@ -295,7 +295,7 @@ export function OwnerPlaylistsDeck({
             No Spotify songs or playlists pressed for {ownerName} yet.
           </p>
           <p className="mt-1 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
-            Copy your Mixtape link above to invite friends to drop a song or playlist for 2027.
+            Copy your Mixtape link above to invite friends to drop a sweet jam or playlist.
           </p>
         </div>
       ) : (

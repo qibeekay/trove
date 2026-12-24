@@ -62,7 +62,7 @@ export function PaperObject({ message, u, favourite }: ObjectProps) {
         style={{ opacity: contentOpacity }}
         className="relative z-10 flex items-center justify-between gap-2 border-t border-black/15 pt-2 text-xs font-bold"
       >
-        <span className="truncate">{getSenderLabel(message, 'Anonymous')}</span>
+        <span className="truncate">{getSenderLabel(message, 'No name')}</span>
         {(favourite || message.keptClose) && (
           <Heart className="size-3.5 shrink-0 fill-current" aria-label="Kept close" />
         )}

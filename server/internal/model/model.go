@@ -91,8 +91,9 @@ type SpacePublic struct {
 
 type SpaceOwner struct {
 	SpacePublic
-	Email    string `json:"email,omitempty"`
-	HasEmail bool   `json:"hasEmail"`
+	Email       string `json:"email,omitempty"`
+	HasEmail    bool   `json:"hasEmail"`
+	HasPassword bool   `json:"hasPassword"`
 }
 
 type HandleCheckResponse struct {
@@ -106,7 +107,13 @@ type ClaimRequest struct {
 	Handle      string  `json:"handle"`
 	DisplayName string  `json:"displayName"`
 	Theme       ThemeID `json:"theme"`
+	Password    string  `json:"password,omitempty"`
 	Email       string  `json:"email,omitempty"`
+}
+
+type LoginRequest struct {
+	Handle   string `json:"handle"`
+	Password string `json:"password"`
 }
 
 type ClaimResponse struct {
@@ -120,6 +127,7 @@ type UpdateSpaceRequest struct {
 	Theme       *ThemeID `json:"theme,omitempty"`
 	SignedOnly  *bool    `json:"signedOnly,omitempty"`
 	Email       *string  `json:"email,omitempty"`
+	Password    *string  `json:"password,omitempty"`
 }
 
 type Message struct {
@@ -304,16 +312,16 @@ func (r *CreatePlaylistRequest) Validate() (kind, id, canonical, embed string, e
 	}
 	r.Title = strings.TrimSpace(r.Title)
 	if r.Title == "" {
-		r.Title = "2027 Soundtrack Drop"
+		r.Title = "Soundtrack Drop"
 	}
 	r.Title = truncateRunes(r.Title, MaxPlaylistTitle)
 	r.Note = truncateRunes(strings.TrimSpace(r.Note), MaxPlaylistNoteChars)
 	if r.Note == "" {
-		r.Note = "Queued up for your 2027 rotation."
+		r.Note = "Queued up for your heavy rotation."
 	}
 	r.Vibe = truncateRunes(strings.TrimSpace(r.Vibe), 40)
 	if r.Vibe == "" {
-		r.Vibe = "New Year reset"
+		r.Vibe = "Good vibes only"
 	}
 	if r.TrackCount < 1 || r.TrackCount > 250 {
 		r.TrackCount = 12

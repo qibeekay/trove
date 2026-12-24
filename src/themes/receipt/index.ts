@@ -12,7 +12,7 @@ import {
 
 export const world: WorldDefinition = {
   id: 'receipt',
-  name: '2026 Receipt',
+  name: 'Receipt',
   tagline: 'Dry jokes & itemized memories on thermal paper',
   Object: ReceiptObject,
   screens: {

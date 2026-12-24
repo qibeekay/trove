@@ -137,7 +137,7 @@ export function LanternObject({
           className="absolute left-1/2 top-[95%] flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-[3px_5px_2px_4px] bg-ln-cream px-2 py-1 font-ln text-[14px] font-bold leading-none text-ln-ink sm:text-[15px]"
         >
           <span className="-mb-0.5 max-w-[7.75rem] truncate pb-0.5">
-            {getSenderLabel(message, 'Unsigned', revealBylineHint)}
+            {getSenderLabel(message, 'No name', revealBylineHint)}
           </span>
           {(favourite || message.keptClose) && (
             <Star aria-label="Kept close" className="size-3 shrink-0 fill-current" />

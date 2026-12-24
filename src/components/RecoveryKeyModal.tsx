@@ -11,7 +11,13 @@ interface RecoveryKeyModalProps {
   mixtapeUrl: string
   archived: TroveMessage[]
   onClose: () => void
-  onUpdateSettings: (patch: { displayName?: string; signedOnly?: boolean; email?: string }) => void
+  onUpdateSettings: (patch: {
+    displayName?: string
+    signedOnly?: boolean
+    email?: string
+    password?: string
+  }) => void
+  onLogout?: () => void
   onUnarchive: (id: string) => void
   onSeedSample: () => void
   onViewVisitorPage: (kind: 'message' | 'mixtape') => void
@@ -27,6 +33,7 @@ export function RecoveryKeyModal({
   archived,
   onClose,
   onUpdateSettings,
+  onLogout,
   onUnarchive,
   onSeedSample,
   onViewVisitorPage,
@@ -36,7 +43,7 @@ export function RecoveryKeyModal({
   const [copiedMsg, setCopiedMsg] = useState(false)
   const [copiedMix, setCopiedMix] = useState(false)
   const [displayName, setDisplayName] = useState(space.displayName)
-  const [email, setEmail] = useState(space.email ?? '')
+  const [newPassword, setNewPassword] = useState('')
   const [savedMeta, setSavedMeta] = useState(false)
 
   useEffect(() => {
@@ -188,11 +195,15 @@ export function RecoveryKeyModal({
           </button>
         </div>
 
-        {/* Profile & Optional Email */}
+        {/* Profile & Login Password */}
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            onUpdateSettings({ displayName, email })
+            onUpdateSettings({
+              displayName,
+              ...(newPassword.trim().length >= 4 ? { password: newPassword.trim() } : {}),
+            })
+            setNewPassword('')
             setSavedMeta(true)
             setTimeout(() => setSavedMeta(false), 1800)
           }}
@@ -209,37 +220,45 @@ export function RecoveryKeyModal({
               style={{ border: '1px solid var(--t-border-strong)' }}
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold opacity-75">
-              Optional email (backup sign-in)
-            </label>
-            <input
-              type="email"
-              value={email}
-              placeholder="you@example.com (optional)"
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl bg-transparent px-3.5 py-2.5 text-sm focus:outline-none"
-              style={{ border: '1px solid var(--t-border-strong)' }}
-            />
-          </div>
+          {!space.isDemo && (
+            <div>
+              <label className="block text-xs font-semibold opacity-75">
+                {space.hasPassword
+                  ? 'Change login password (optional)'
+                  : 'Add a login password (so you can log in on any phone or laptop)'}
+              </label>
+              <input
+                type="password"
+                value={newPassword}
+                placeholder={
+                  space.hasPassword
+                    ? 'Leave blank to keep current password'
+                    : 'Set a simple password (4+ characters)'
+                }
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="mt-1 w-full rounded-xl bg-transparent px-3.5 py-2.5 text-sm focus:outline-none"
+                style={{ border: '1px solid var(--t-border-strong)' }}
+              />
+            </div>
+          )}
           <button
             type="submit"
             className="cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold"
             style={{ backgroundColor: 'var(--t-accent)', color: 'var(--t-accent-ink)' }}
           >
-            {savedMeta ? 'Saved!' : 'Save profile & optional email'}
+            {savedMeta ? 'Saved!' : 'Save changes'}
           </button>
         </form>
 
-        {/* Signed-only toggle */}
+        {/* Signed-only toggle ("Full chest only") */}
         <div
           className="mt-5 flex items-center justify-between gap-4 pt-4"
           style={{ borderTop: '1px solid var(--t-border)' }}
         >
           <div>
-            <p className="text-sm font-semibold">Signed messages only</p>
+            <p className="text-sm font-semibold">Full chest only (Require names)</p>
             <p className="text-xs" style={{ color: 'var(--t-ink-muted)' }}>
-              Require friends to sign their name.
+              Turn off anonymous notes — everybody must put their name.
             </p>
           </div>
           <button
@@ -308,17 +327,31 @@ export function RecoveryKeyModal({
             <Sparkles className="size-3.5" />
             Add sample wishes & playlists
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              onSwitchLink()
-            }}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-rose-400 underline underline-offset-4"
-          >
-            <LogOut className="size-3.5" />
-            Claim or switch link
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                onSwitchLink()
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold underline underline-offset-4 opacity-85 hover:opacity-100"
+            >
+              Switch / claim another
+            </button>
+            {onLogout && !space.isDemo && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onLogout()
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-rose-400 underline underline-offset-4"
+              >
+                <LogOut className="size-3.5" />
+                Log out
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

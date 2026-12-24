@@ -60,7 +60,7 @@ export function VisitorSpotifySection({
 
   const parsed = parseSpotifyUrlClient(draft.spotifyUrl)
   const draftPalette = VARIANT_PALETTES[draft.variant] ?? VARIANT_PALETTES[4]
-  const displayTitle = draft.title.trim() || resolvedSpotify?.title || 'Your 2027 Mix'
+  const displayTitle = draft.title.trim() || resolvedSpotify?.title || 'Heavy Rotation Mix'
 
   // Auto-adjust trackCount to 1 when a single Spotify song/track is pasted
   useEffect(() => {
@@ -296,7 +296,7 @@ export function VisitorSpotifySection({
                       <div className="flex flex-wrap gap-2">
                         {[
                           'Golden Hour Commute',
-                          'No-Skip 2026 Reset',
+                          'No-Skip Heavy Rotation',
                           'After-Hours Rooftop',
                         ].map((sample) => (
                           <button
@@ -468,7 +468,7 @@ export function VisitorSpotifySection({
                               color: !isAnonymousOrClue ? draftPalette.ink : 'var(--t-ink-muted)',
                             }}
                           >
-                            Sign my name
+                            Full chest (My name)
                           </button>
                           <button
                             type="button"
@@ -479,7 +479,7 @@ export function VisitorSpotifySection({
                               color: isAnonymousOrClue ? draftPalette.ink : 'var(--t-ink-muted)',
                             }}
                           >
-                            Anonymous + clue
+                            Hide face + clue
                           </button>
                         </div>
                       )}

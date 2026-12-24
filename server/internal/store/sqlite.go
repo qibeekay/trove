@@ -24,10 +24,10 @@ var (
 
 // DemoOwnerKeys lets visitors one-click preview demo owner inboxes in the UI.
 var DemoOwnerKeys = map[string]string{
-	"mara":   "demo-key-mara-2027",
-	"amara":  "demo-key-amara-2027",
-	"gerald": "demo-key-gerald-2027",
-	"devon":  "demo-key-devon-2027",
+	"mara":   "demo-key-mara-trove",
+	"amara":  "demo-key-amara-trove",
+	"gerald": "demo-key-gerald-trove",
+	"devon":  "demo-key-devon-trove",
 }
 
 type Store struct {
@@ -67,11 +67,19 @@ CREATE TABLE IF NOT EXISTS spaces (
 	display_name TEXT NOT NULL,
 	theme TEXT NOT NULL DEFAULT 'lanterns',
 	owner_key_hash TEXT NOT NULL,
+	password_hash TEXT NOT NULL DEFAULT '',
 	email TEXT NOT NULL DEFAULT '',
 	signed_only INTEGER NOT NULL DEFAULT 0,
 	is_demo INTEGER NOT NULL DEFAULT 0,
 	created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS sessions (
+	token_hash TEXT PRIMARY KEY,
+	handle TEXT NOT NULL,
+	created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_handle ON sessions(handle);
 
 CREATE TABLE IF NOT EXISTS messages (
 	id TEXT PRIMARY KEY,
@@ -123,7 +131,27 @@ CREATE TABLE IF NOT EXISTS playlists (
 CREATE INDEX IF NOT EXISTS idx_playlists_handle ON playlists(handle, created_at DESC);
 `
 	_, err := s.db.Exec(schema)
-	return err
+	if err != nil {
+		return err
+	}
+	// Backfill password_hash column on existing SQLite DBs created before password login was added
+	_, _ = s.db.Exec(`ALTER TABLE spaces ADD COLUMN password_hash TEXT NOT NULL DEFAULT ''`)
+	return nil
+}
+
+func hashPassword(password string) string {
+	salt := randomHex(12)
+	sum := sha256.Sum256([]byte(salt + ":" + password))
+	return salt + "$" + hex.EncodeToString(sum[:])
+}
+
+func verifyPasswordHash(stored, password string) bool {
+	parts := strings.SplitN(stored, "$", 2)
+	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+		return false
+	}
+	sum := sha256.Sum256([]byte(parts[0] + ":" + password))
+	return hex.EncodeToString(sum[:]) == parts[1]
 }
 
 func hashToken(raw string) string {
@@ -177,11 +205,11 @@ func (s *Store) CheckHandle(raw string) model.HandleCheckResponse {
 
 func (s *Store) suggestHandles(base string) []string {
 	candidates := []string{
-		base + "2027",
+		base + "-box",
 		"hey" + base,
 		base + "-sky",
 		base + "-trove",
-		base + "26",
+		"real-" + base,
 	}
 	out := make([]string, 0, 3)
 	for _, c := range candidates {
@@ -220,14 +248,22 @@ func (s *Store) ClaimSpace(req model.ClaimRequest) (model.ClaimResponse, error) 
 		displayName = string([]rune(displayName)[:model.MaxDisplayNameChars])
 	}
 	email := strings.TrimSpace(req.Email)
+	rawPass := strings.TrimSpace(req.Password)
+	passwordHash := ""
+	if rawPass != "" {
+		if len([]rune(rawPass)) < 4 {
+			return model.ClaimResponse{}, errors.New("password must be at least 4 characters")
+		}
+		passwordHash = hashPassword(rawPass)
+	}
 
 	ownerKey := "trv_" + randomHex(20)
 	now := time.Now().UnixMilli()
 
 	_, err := s.db.Exec(
-		`INSERT INTO spaces (handle, display_name, theme, owner_key_hash, email, signed_only, is_demo, created_at)
-		 VALUES (?, ?, ?, ?, ?, 0, 0, ?)`,
-		handle, displayName, string(theme), hashToken(ownerKey), email, now,
+		`INSERT INTO spaces (handle, display_name, theme, owner_key_hash, password_hash, email, signed_only, is_demo, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)`,
+		handle, displayName, string(theme), hashToken(ownerKey), passwordHash, email, now,
 	)
 	if err != nil {
 		return model.ClaimResponse{}, ErrHandleTaken
@@ -257,10 +293,57 @@ func (s *Store) VerifyOwner(handle, ownerKey string) (model.SpaceOwner, error) {
 	if err != nil {
 		return model.SpaceOwner{}, err
 	}
-	if storedHash != hashToken(ownerKey) {
-		return model.SpaceOwner{}, ErrUnauthorized
+	tokenHash := hashToken(ownerKey)
+	if storedHash != tokenHash {
+		var sessExists int
+		sessErr := s.db.QueryRow(
+			`SELECT 1 FROM sessions WHERE token_hash = ? AND handle = ?`,
+			tokenHash, h,
+		).Scan(&sessExists)
+		if sessErr != nil {
+			return model.SpaceOwner{}, ErrUnauthorized
+		}
 	}
 	return s.GetSpaceOwner(h)
+}
+
+func (s *Store) LoginWithPassword(rawHandle, rawPassword string) (model.ClaimResponse, error) {
+	h := model.SanitizeHandle(rawHandle)
+	pass := strings.TrimSpace(rawPassword)
+	if h == "" || pass == "" {
+		return model.ClaimResponse{}, errors.New("enter both your username and password")
+	}
+	var passwordHash string
+	err := s.db.QueryRow(`SELECT password_hash FROM spaces WHERE handle = ?`, h).Scan(&passwordHash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return model.ClaimResponse{}, errors.New("username not found — check spelling or claim it first")
+	}
+	if err != nil {
+		return model.ClaimResponse{}, err
+	}
+	if passwordHash == "" {
+		return model.ClaimResponse{}, errors.New("this link was opened without a password — use your private recovery link instead")
+	}
+	if !verifyPasswordHash(passwordHash, pass) {
+		return model.ClaimResponse{}, ErrUnauthorized
+	}
+	sessionKey := "trv_s_" + randomHex(20)
+	_, err = s.db.Exec(
+		`INSERT INTO sessions (token_hash, handle, created_at) VALUES (?, ?, ?)`,
+		hashToken(sessionKey), h, time.Now().UnixMilli(),
+	)
+	if err != nil {
+		return model.ClaimResponse{}, err
+	}
+	space, err := s.GetSpaceOwner(h)
+	if err != nil {
+		return model.ClaimResponse{}, err
+	}
+	return model.ClaimResponse{
+		Space:        space,
+		OwnerKey:     sessionKey,
+		RecoveryPath: fmt.Sprintf("/recover?handle=%s&key=%s", h, sessionKey),
+	}, nil
 }
 
 func (s *Store) GetDemoKey(handle string) (string, bool) {
@@ -295,12 +378,13 @@ func (s *Store) GetSpaceOwner(rawHandle string) (model.SpaceOwner, error) {
 	if err != nil {
 		return model.SpaceOwner{}, err
 	}
-	var email string
-	_ = s.db.QueryRow(`SELECT email FROM spaces WHERE handle = ?`, pub.Handle).Scan(&email)
+	var email, passwordHash string
+	_ = s.db.QueryRow(`SELECT email, password_hash FROM spaces WHERE handle = ?`, pub.Handle).Scan(&email, &passwordHash)
 	return model.SpaceOwner{
 		SpacePublic: pub,
 		Email:       email,
 		HasEmail:    email != "",
+		HasPassword: passwordHash != "",
 	}, nil
 }
 
@@ -357,6 +441,12 @@ func (s *Store) UpdateSpace(handle string, req model.UpdateSpaceRequest) (model.
 	}
 	if req.Email != nil {
 		_, _ = s.db.Exec(`UPDATE spaces SET email = ? WHERE handle = ?`, strings.TrimSpace(*req.Email), h)
+	}
+	if req.Password != nil {
+		pw := strings.TrimSpace(*req.Password)
+		if len([]rune(pw)) >= 4 {
+			_, _ = s.db.Exec(`UPDATE spaces SET password_hash = ? WHERE handle = ?`, hashPassword(pw), h)
+		}
 	}
 	return s.GetSpaceOwner(h)
 }
@@ -627,19 +717,20 @@ func (s *Store) seedDemos() error {
 	}
 	now := time.Now().UnixMilli()
 	for _, d := range demos {
+		key := DemoOwnerKeys[d.handle]
 		var exists int
 		err := s.db.QueryRow(`SELECT 1 FROM spaces WHERE handle = ?`, d.handle).Scan(&exists)
-		if err == nil {
-			continue
-		}
-		key := DemoOwnerKeys[d.handle]
-		_, err = s.db.Exec(
-			`INSERT INTO spaces (handle, display_name, theme, owner_key_hash, email, signed_only, is_demo, created_at)
-			 VALUES (?, ?, ?, ?, '', 0, 1, ?)`,
-			d.handle, d.name, string(d.theme), hashToken(key), now-86400000,
-		)
 		if err != nil {
-			return err
+			_, err = s.db.Exec(
+				`INSERT INTO spaces (handle, display_name, theme, owner_key_hash, email, signed_only, is_demo, created_at)
+				 VALUES (?, ?, ?, ?, '', 0, 1, ?)`,
+				d.handle, d.name, string(d.theme), hashToken(key), now-86400000,
+			)
+			if err != nil {
+				return err
+			}
+		} else {
+			_, _ = s.db.Exec(`UPDATE spaces SET owner_key_hash = ?, is_demo = 1 WHERE handle = ? AND is_demo = 1`, hashToken(key), d.handle)
 		}
 		if err := s.insertSeedItems(d.handle, now); err != nil {
 			return err
@@ -661,8 +752,8 @@ func (s *Store) insertSeedItems(handle string, now int64) error {
 		},
 		{
 			"august", "wish",
-			"I hope 2027 gives you the balcony, slow Sunday mornings, and tomatoes that actually survive you.",
-			"clue", "", "How we met", "We fought over the last iced oat latte in August ☕", "lantern", "",
+			"I hope life gives you the balcony, slow Sunday mornings, and tomatoes that actually survive you.",
+			"clue", "", "How we met", "We fought over the last iced latte in August ☕", "lantern", "",
 			2, 0, 1, 1,
 		},
 		{
@@ -679,7 +770,7 @@ func (s *Store) insertSeedItems(handle string, now int64) error {
 		},
 		{
 			"noor", "note",
-			"Honestly you are the calmest person in every chaotic room. Finish that kitchen song in 2027 — I still hum the half that exists.",
+			"Honestly you are the calmest person in every chaotic room. Finish that kitchen song — I still hum the half that exists.",
 			"clue", "", "An inside joke only we get", "Kitchen hummer 🎹", "reel", "Kitchen, Unfinished",
 			5, 0, 1, 0,
 		},
@@ -694,11 +785,12 @@ func (s *Store) insertSeedItems(handle string, now int64) error {
 	for i, n := range notes {
 		id := fmt.Sprintf("seed_%s_%s", handle, n.suffix)
 		_, err := s.db.Exec(
-			`INSERT OR IGNORE INTO messages (
+			`INSERT INTO messages (
 				id, handle, kind, body, sender_mode, sender_name, clue_prompt, clue_text,
 				variant, doodle, song_title, opened, clue_revealed, kept_close, pinned,
 				archived, reported, reactions, created_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, 0, ?, ?)`,
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, 0, ?, ?)
+			ON CONFLICT(id) DO UPDATE SET body = excluded.body, clue_text = excluded.clue_text`,
 			id, handle, n.kind, n.body, n.mode, n.name, n.prompt, n.clue,
 			n.variant, n.doodle, n.song, n.opened, n.kept, n.pinned,
 			8+(i*3), now-int64((i+1)*3600000*4),
@@ -714,19 +806,19 @@ func (s *Store) insertSeedItems(handle string, now int64) error {
 	}{
 		{
 			"pl1", "Midnight Drive & Warm Synth", "37i9dQZF1DX4dyzvuaRJ0n",
-			"Zero skips. Windows cracked, highway lights, pure 2027 reset energy.",
+			"Zero skips. Windows cracked, Third Mainland lights, pure reset energy.",
 			"Late-night drive", "signed", "Maya", "",
 			14, 1, 12,
 		},
 		{
-			"pl2", "Lofi Beats for Closing 2026", "37i9dQZF1DWWQRwui0ExPn",
-			"Play from track 3 onward while packing up the year.",
+			"pl2", "Lofi Beats for Slow Sundays", "37i9dQZF1DWWQRwui0ExPn",
+			"Play from track 3 onward when your head needs peace and quiet.",
 			"Rainy Sunday coffee", "clue", "", "We shared headphones on the March train 🎧",
 			11, 4, 16,
 		},
 		{
-			"pl3", "Year-End Main Character Rotation", "37i9dQZF1DXcBWIGoYBM5M",
-			"For walking into January like you already own the whole year.",
+			"pl3", "Main Character Energy Rotation", "37i9dQZF1DXcBWIGoYBM5M",
+			"For stepping out like you already own the whole room.",
 			"Main character walk", "signed", "Tobi", "",
 			18, 2, 9,
 		},
@@ -737,10 +829,11 @@ func (s *Store) insertSeedItems(handle string, now int64) error {
 		canonical := "https://open.spotify.com/playlist/" + p.sid
 		embed := "https://open.spotify.com/embed/playlist/" + p.sid + "?utm_source=generator&theme=0"
 		_, err := s.db.Exec(
-			`INSERT OR IGNORE INTO playlists (
+			`INSERT INTO playlists (
 				id, handle, title, spotify_url, spotify_kind, spotify_id, embed_url,
 				note, vibe, track_count, sender_mode, sender_name, clue_text, variant, likes, created_at
-			) VALUES (?, ?, ?, ?, 'playlist', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			) VALUES (?, ?, ?, ?, 'playlist', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(id) DO UPDATE SET title = excluded.title, note = excluded.note`,
 			id, handle, p.title, canonical, p.sid, embed,
 			p.note, p.vibe, p.tracks, p.mode, p.name, p.clue, p.variant, p.likes,
 			now-int64((i+1)*3600000*6),

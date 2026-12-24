@@ -59,10 +59,23 @@ export function useClaimSpaceMutation() {
       handle: string
       displayName?: string
       theme: WorldId
+      password?: string
       email?: string
     }) => troveApi.claimSpace(params),
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: troveKeys.handleCheck(res.space.handle) })
+      void qc.invalidateQueries({ queryKey: troveKeys.space(res.space.handle) })
+      void qc.invalidateQueries({ queryKey: troveKeys.inbox(res.space.handle) })
+    },
+  })
+}
+
+export function useLoginMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (params: { handle: string; password: string }) =>
+      troveApi.loginWithPassword(params),
+    onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: troveKeys.space(res.space.handle) })
       void qc.invalidateQueries({ queryKey: troveKeys.inbox(res.space.handle) })
     },
@@ -87,6 +100,7 @@ export function useUpdateSpaceMutation(handle: string, ownerKey: string) {
       theme?: WorldId
       signedOnly?: boolean
       email?: string
+      password?: string
     }) => troveApi.updateSpace(handle, ownerKey, patch),
     onMutate: async (patch) => {
       await qc.cancelQueries({ queryKey: troveKeys.inbox(handle) })

@@ -5,14 +5,14 @@ import { useSignalNumber } from '../../utils/sound'
 
 /**
  * Tactile C-90 cassette & pressing shell object:
- * Side A = 2026 Memories, Side B = 2027 Wishes & Notes.
+ * Side A = Sweet Memories, Side B = Wishes, Gist & Clues.
  * Driven smoothly by `u` (0 -> 1) during WorldStage flight morphs.
  */
 export function MixtapeObject({ message, u, open = false, favourite }: ObjectProps) {
   const val = useSignalNumber(u)
   const palette = VARIANT_PALETTES[message.variant] ?? VARIANT_PALETTES[4]
   const detailsOpacity = val <= 0.28 ? 0 : Math.min(1, (val - 0.28) / 0.45)
-  const sideLabel = message.kind === 'memory' ? 'SIDE A · 2026' : 'SIDE B · 2027'
+  const sideLabel = message.kind === 'memory' ? 'SIDE A · MEMORY' : 'SIDE B · WISH & GIST'
 
   return (
     <div
@@ -76,7 +76,7 @@ export function MixtapeObject({ message, u, open = false, favourite }: ObjectPro
         className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px]"
       >
         <span className="truncate font-bold" style={{ color: palette.bg }}>
-          {getSenderLabel(message, 'Mystery DJ')}
+          {getSenderLabel(message, 'No name (Mystery DJ)')}
         </span>
         <span className="shrink-0 font-mono-tab text-[10px] text-[#a9a299]">
           {formatRelativeTime(message.createdAt)}

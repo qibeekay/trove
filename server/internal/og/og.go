@@ -327,7 +327,7 @@ func renderPeeledStickyOGPNG(space *model.SpacePublic, originHost string, isPape
 
 	// Top Brand Bar
 	drawText(img, faceBrand, 74, 58, "Trove", topInk)
-	drawTextRight(img, faceMono, CardW-74, 56, "2026 -> 2027", topMuted)
+	drawTextRight(img, faceMono, CardW-74, 56, "NOTES · CLUES · MIX", topMuted)
 
 	// Left-aligned editorial typography inside the sticky note
 	noteInk := hexCol(0x14110A).toRGBA(1)
@@ -335,19 +335,19 @@ func renderPeeledStickyOGPNG(space *model.SpacePublic, originHost string, isPape
 	textX := int(cx-hw) + 64
 
 	if space == nil {
-		drawText(img, faceKicker, textX, 178, "2026 -> 2027 WISHES, MEMORIES & SPOTIFY MIXTAPES", noteMuted)
+		drawText(img, faceKicker, textX, 178, "HONEST NOTES, SECRET CLUES & SPOTIFY MIXTAPES", noteMuted)
 		drawText(img, faceHero, textX, 258, "Somebody left a light on", noteInk)
-		drawText(img, faceHero, textX, 320, "for your 2027.", noteInk)
-		drawText(img, faceBody, textX, 396, "Claim your personal link in 10 seconds. No sign-in required.", noteMuted)
+		drawText(img, faceHero, textX, 320, "for you.", noteInk)
+		drawText(img, faceBody, textX, 396, "Claim your personal link in 10 seconds — quick open or login.", noteMuted)
 		drawTextCenter(img, faceMono, CardW/2, 594, cleanHost(originHost), topInk)
 	} else {
-		kicker := fmt.Sprintf("FOR %s  ·  ANONYMOUS OR WITH A CLUE", strings.ToUpper(space.DisplayName))
+		kicker := fmt.Sprintf("FOR %s  ·  FULL CHEST OR HIDE FACE", strings.ToUpper(space.DisplayName))
 		drawText(img, faceKicker, textX, 176, truncateRunes(kicker, 48), noteMuted)
 
-		drawText(img, faceHero, textX, 254, "Before 2026 ends, tell me", noteInk)
-		drawText(img, faceHero, textX, 316, "something honest.", noteInk)
+		drawText(img, faceHero, textX, 254, "Tell me something honest", noteInk)
+		drawText(img, faceHero, textX, 316, "(or drop a small clue).", noteInk)
 
-		sub1 := fmt.Sprintf("Leave a 2027 wish, a favorite memory, or a playful clue (%d sent so far).", space.Activity.Total)
+		sub1 := fmt.Sprintf("Drop a good wish, sweet memory, or secret gist (%d sent so far).", space.Activity.Total)
 		drawText(img, faceBody, textX, 396, truncateRunes(sub1, 72), noteMuted)
 
 		linkLabel := fmt.Sprintf("%s/%s", cleanHost(originHost), space.Handle)
@@ -540,7 +540,7 @@ func renderRecordMixOGPNG(space *model.SpacePublic, originHost string, linkKind 
 	creamRGBA := cream.toRGBA(1)
 	mutedRGBA := hexCol(0x9BAAB0).toRGBA(1)
 	drawText(img, faceBrand, 64, 54, "Trove", creamRGBA)
-	drawTextRight(img, faceMono, CardW-64, 52, "2026 -> 2027", mutedRGBA)
+	drawTextRight(img, faceMono, CardW-64, 52, "RECORD MIX", mutedRGBA)
 
 	ownerName := "Trove"
 	handle := "demo"
@@ -568,10 +568,10 @@ func renderRecordMixOGPNG(space *model.SpacePublic, originHost string, linkKind 
 	drawText(img, faceHero, 334, 404, truncateRunes(ownerName, 14), whiteRGBA)
 
 	// Chin strip text
-	chinTitle := "2027 Mixtape"
+	chinTitle := "The Mixtape"
 	chinSub := fmt.Sprintf("%d records · Add yours", plCount)
 	if linkKind != "mixtape" && space != nil {
-		chinTitle = "2027 Liner Notes"
+		chinTitle = "Liner Notes"
 		chinSub = fmt.Sprintf("%d notes · Add yours", space.Activity.Total)
 	}
 	drawText(img, faceChinTitle, 386, 472, chinTitle, darkInk)
@@ -657,7 +657,7 @@ func renderReceiptOGPNG(space *model.SpacePublic, originHost string) ([]byte, er
 	muted := hexCol(0x5E5A52).toRGBA(1)
 
 	drawText(img, faceBrand, 74, 58, "Trove", ink)
-	drawTextRight(img, faceMono, CardW-74, 56, "2026 -> 2027", ink)
+	drawTextRight(img, faceMono, CardW-74, 56, "NO REFUNDS", ink)
 
 	ownerName := "YOUR"
 	handle := "demo"
@@ -669,10 +669,10 @@ func renderReceiptOGPNG(space *model.SpacePublic, originHost string) ([]byte, er
 	}
 
 	tx := int(cx-hw) + 58
-	drawText(img, faceKicker, tx, 174, fmt.Sprintf("%s 2026 TAB  ·  NO REFUNDS, NO EXCHANGES", ownerName), muted)
-	drawText(img, faceHero, tx, 252, "Before 2026 ends, tell me", ink)
-	drawText(img, faceHero, tx, 314, "something honest.", ink)
-	drawText(img, faceBody, tx, 386, fmt.Sprintf("Ring up a 2027 wish, memory, or secret clue (%d items on tab).", total), muted)
+	drawText(img, faceKicker, tx, 174, fmt.Sprintf("%s TAB  ·  NO REFUNDS, NO STORIES", ownerName), muted)
+	drawText(img, faceHero, tx, 252, "Tell me something honest", ink)
+	drawText(img, faceHero, tx, 314, "(full chest or hide face).", ink)
+	drawText(img, faceBody, tx, 386, fmt.Sprintf("Ring up a wish, sweet memory, or secret clue (%d items on tab).", total), muted)
 
 	linkLabel := fmt.Sprintf("%s/%s", cleanHost(originHost), handle)
 	drawText(img, faceMono, tx, 464, truncateRunes(linkLabel, 48), ink)
@@ -686,39 +686,39 @@ func renderReceiptOGPNG(space *model.SpacePublic, originHost string) ([]byte, er
 }
 
 func InjectMetaHTML(baseHTML string, space *model.SpacePublic, origin string, linkKind string) string {
-	title := "Trove — 2026 → 2027 Wishes, Memories & Playlists"
-	desc := "Claim your personal link, morph your ritual theme, and collect year-end wishes, clues, and Spotify playlists."
-	imgURL := origin + "/og/default.png?v=2"
+	title := "Trove — Honest Notes, Secret Clues & Spotify Mixtapes"
+	desc := "Claim your personal link, morph your theme, and collect honest wishes, secret clues, and Spotify playlists."
+	imgURL := origin + "/og/default.png?v=4"
 	pageURL := origin + "/"
 
 	if space != nil {
 		if linkKind == "mixtape" {
-			title = fmt.Sprintf("Drop a Spotify song or playlist on %s’s 2027 Mixtape — Trove", space.DisplayName)
+			title = fmt.Sprintf("Drop a Spotify song or playlist on %s’s Mixtape — Trove", space.DisplayName)
 			desc = fmt.Sprintf(
-				"Recommend a Spotify song, album, or playlist for %s’s 2027 Mixtape (%d pressed so far) and sign the liner notes.",
+				"Recommend a Spotify song, album, or playlist for %s’s Mixtape (%d pressed so far) and sign the liner notes.",
 				space.DisplayName,
 				space.Activity.Playlists,
 			)
-			imgURL = fmt.Sprintf("%s/og/%s/mixtape.png?v=2&theme=%s&p=%d", origin, space.Handle, space.Theme, space.Activity.Playlists)
+			imgURL = fmt.Sprintf("%s/og/%s/mixtape.png?v=4&theme=%s&p=%d", origin, space.Handle, space.Theme, space.Activity.Playlists)
 			pageURL = fmt.Sprintf("%s/%s/mixtape", origin, space.Handle)
 		} else {
 			themeLabel := map[model.ThemeID]string{
 				model.ThemeLanterns: "night sky",
-				model.ThemeReceipt:  "2026 receipt tab",
+				model.ThemeReceipt:  "receipt tab",
 				model.ThemePaper:    "paper desk",
-				model.ThemeMixtape:  "2027 crate",
+				model.ThemeMixtape:  "cassette crate",
 			}[space.Theme]
 			if themeLabel == "" {
 				themeLabel = "Trove"
 			}
-			title = fmt.Sprintf("Leave a 2027 wish or secret clue for %s — Trove", space.DisplayName)
+			title = fmt.Sprintf("Leave an honest note or secret clue for %s — Trove", space.DisplayName)
 			desc = fmt.Sprintf(
-				"Send an anonymous note, playful clue, or 2026 memory to %s’s %s (%d notes so far).",
+				"Talk am with full chest, drop a small clue, or hide face on %s’s %s (%d notes so far).",
 				space.DisplayName,
 				themeLabel,
 				space.Activity.Total,
 			)
-			imgURL = fmt.Sprintf("%s/og/%s.png?v=2&kind=message&theme=%s&n=%d", origin, space.Handle, space.Theme, space.Activity.Total)
+			imgURL = fmt.Sprintf("%s/og/%s.png?v=4&kind=message&theme=%s&n=%d", origin, space.Handle, space.Theme, space.Activity.Total)
 			pageURL = fmt.Sprintf("%s/%s", origin, space.Handle)
 		}
 	}

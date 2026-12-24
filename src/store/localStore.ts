@@ -7,13 +7,30 @@ import {
 } from '../data/catalog'
 import type { MessageDraft, PlaylistDraft, WorldId } from '../types/trove'
 
+export const DEMO_HANDLES = new Set(['mara', 'gerald', 'amara', 'devon'])
+
+export function isDemoHandleName(raw?: string | null): boolean {
+  if (!raw) return false
+  return DEMO_HANDLES.has(sanitizeHandle(raw))
+}
+
+function stripDemoKeys(keys: Record<string, string>): Record<string, string> {
+  const cleaned: Record<string, string> = {}
+  for (const [k, v] of Object.entries(keys)) {
+    if (!isDemoHandleName(k) && v) {
+      cleaned[k] = v
+    }
+  }
+  return cleaned
+}
+
 /**
  * Local storage is strictly limited to:
  * 1. UI preferences (playground world, sound, reduced motion override, playground starred IDs)
  * 2. Visitor drafts per handle
- * 3. Guest owner private keys per handle
+ * 3. Owner session / guest keys for REAL claimed accounts ONLY (never demo accounts!)
  *
- * All spaces, messages, and playlists live on the Go + SQLite server via TanStack Query.
+ * Ephemeral `demoSession` lives in memory only and is never persisted to localStorage.
  */
 interface LocalTroveState {
   playgroundWorld: WorldId
@@ -23,6 +40,9 @@ interface LocalTroveState {
 
   activeHandle: string | null
   guestKeys: Record<string, string>
+
+  // Ephemeral in-memory demo preview session (NEVER persisted to localStorage)
+  demoSession: { handle: string; ownerKey: string } | null
 
   messageDrafts: Record<string, MessageDraft>
   playlistDrafts: Record<string, PlaylistDraft>
@@ -36,6 +56,9 @@ interface LocalTroveState {
   setActiveHandle: (handle: string | null) => void
   removeGuestKey: (handle: string) => void
   getGuestKey: (handle?: string | null) => string | null
+
+  startDemoSession: (handle: string, ownerKey: string) => void
+  clearDemoSession: () => void
 
   getMessageDraft: (handle: string) => MessageDraft
   updateMessageDraft: (handle: string, patch: Partial<MessageDraft>) => void
@@ -56,6 +79,7 @@ export const useLocalTroveStore = create<LocalTroveState>()(
 
       activeHandle: null,
       guestKeys: {},
+      demoSession: null,
 
       messageDrafts: {},
       playlistDrafts: {},
@@ -74,20 +98,27 @@ export const useLocalTroveStore = create<LocalTroveState>()(
       saveGuestKey: (handle, ownerKey) => {
         const h = sanitizeHandle(handle)
         if (!h || !ownerKey) return
+        // Never persist demo handles as the user's real account
+        if (isDemoHandleName(h)) {
+          set({ demoSession: { handle: h, ownerKey } })
+          return
+        }
         set((s) => ({
+          demoSession: null,
           activeHandle: h,
-          guestKeys: { ...s.guestKeys, [h]: ownerKey },
+          guestKeys: { ...stripDemoKeys(s.guestKeys), [h]: ownerKey },
         }))
       },
 
       setActiveHandle: (handle) => {
-        set({ activeHandle: handle ? sanitizeHandle(handle) : null })
+        const clean = handle ? sanitizeHandle(handle) : null
+        set({ activeHandle: clean && !isDemoHandleName(clean) ? clean : null })
       },
 
       removeGuestKey: (handle) => {
         const h = sanitizeHandle(handle)
         set((s) => {
-          const next = { ...s.guestKeys }
+          const next = stripDemoKeys(s.guestKeys)
           delete next[h]
           const remaining = Object.keys(next)
           return {
@@ -99,8 +130,18 @@ export const useLocalTroveStore = create<LocalTroveState>()(
 
       getGuestKey: (handle) => {
         if (!handle) return null
-        return get().guestKeys[sanitizeHandle(handle)] ?? null
+        const h = sanitizeHandle(handle)
+        if (isDemoHandleName(h)) return null
+        return get().guestKeys[h] ?? null
       },
+
+      startDemoSession: (handle, ownerKey) => {
+        const h = sanitizeHandle(handle)
+        if (!h || !ownerKey) return
+        set({ demoSession: { handle: h, ownerKey } })
+      },
+
+      clearDemoSession: () => set({ demoSession: null }),
 
       getMessageDraft: (handle) => {
         const h = sanitizeHandle(handle)
@@ -158,6 +199,32 @@ export const useLocalTroveStore = create<LocalTroveState>()(
     }),
     {
       name: 'trove-client-prefs-v1',
+      partialize: (state) => ({
+        playgroundWorld: state.playgroundWorld,
+        soundEnabled: state.soundEnabled,
+        reducedMotionOverride: state.reducedMotionOverride,
+        playgroundFavourites: state.playgroundFavourites,
+        activeHandle: isDemoHandleName(state.activeHandle) ? null : state.activeHandle,
+        guestKeys: stripDemoKeys(state.guestKeys),
+        messageDrafts: state.messageDrafts,
+        playlistDrafts: state.playlistDrafts,
+      }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<LocalTroveState>
+        const cleanedKeys = stripDemoKeys(p.guestKeys ?? {})
+        const rawActive = p.activeHandle ?? null
+        const validActive =
+          rawActive && !isDemoHandleName(rawActive) && cleanedKeys[rawActive]
+            ? rawActive
+            : (Object.keys(cleanedKeys)[0] ?? null)
+        return {
+          ...current,
+          ...p,
+          guestKeys: cleanedKeys,
+          activeHandle: validActive,
+          demoSession: null,
+        }
+      },
     }
   )
 )

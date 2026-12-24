@@ -235,7 +235,7 @@ export function MixtapeRevealModal({
             className="flex items-center justify-between px-6 py-3 font-mono-tab text-xs font-bold uppercase"
             style={{ backgroundColor: palette.bg, color: palette.ink }}
           >
-            <span>{message.kind === 'memory' ? 'SIDE A · 2026 MEMORY' : 'SIDE B · 2027 WISH'}</span>
+            <span>{message.kind === 'memory' ? 'SIDE A · SWEET MEMORY' : 'SIDE B · WISH & GIST'}</span>
             <span>{formatRelativeTime(message.createdAt)}</span>
           </div>
 
@@ -279,7 +279,7 @@ export function MixtapeRevealModal({
             )}
 
             <p className="text-sm font-bold" style={{ color: palette.bg }}>
-              — {getSenderLabel(message, 'Mystery DJ', !isOwner)}
+              — {getSenderLabel(message, 'Somebody wey hide face', !isOwner)}
             </p>
           </div>
         </div>

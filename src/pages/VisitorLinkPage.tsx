@@ -52,7 +52,7 @@ export default function VisitorLinkPage({ mode = 'message' }: { mode?: 'message'
       document.title =
         mode === 'mixtape'
           ? `Drop a Spotify song or playlist for ${spaceQuery.data.displayName} — Trove`
-          : `Leave a 2027 wish or note for ${spaceQuery.data.displayName} — Trove`
+          : `Drop an honest note or clue for ${spaceQuery.data.displayName} — Trove`
     }
   }, [spaceQuery.data, mode])
 
@@ -89,11 +89,11 @@ export default function VisitorLinkPage({ mode = 'message' }: { mode?: 'message'
       return
     }
     if (effectiveDraft.senderMode === 'signed' && !effectiveDraft.senderName.trim()) {
-      setMessageError('Add your name, or switch to Anonymous.')
+      setMessageError('Put your name with full chest, or switch to Hide face.')
       return
     }
     if (effectiveDraft.senderMode === 'clue' && !effectiveDraft.clueText.trim()) {
-      setMessageError('Add a short clue, nickname, or emoji.')
+      setMessageError('Drop small clue, nickname, or emoji first.')
       return
     }
 

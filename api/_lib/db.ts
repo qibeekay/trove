@@ -28,6 +28,7 @@ export interface SpacePublic {
 export interface SpaceOwner extends SpacePublic {
   email?: string
   hasEmail: boolean
+  hasPassword: boolean
 }
 
 export interface TroveMessageRow {
@@ -110,10 +111,10 @@ export const RESERVED_HANDLES = new Set([
 ])
 
 const DEMO_OWNER_KEYS: Record<string, string> = {
-  mara: 'demo-key-mara-2027',
-  amara: 'demo-key-amara-2027',
-  gerald: 'demo-key-gerald-2027',
-  devon: 'demo-key-devon-2027',
+  mara: 'demo-key-mara-trove',
+  amara: 'demo-key-amara-trove',
+  gerald: 'demo-key-gerald-trove',
+  devon: 'demo-key-devon-trove',
 }
 
 const VALID_THEMES = new Set<string>(['lanterns', 'receipt', 'paper', 'mixtape'])
@@ -133,6 +134,22 @@ export function sanitizeHandle(raw: string): string {
 
 function hashToken(raw: string): string {
   return crypto.createHash('sha256').update(raw).digest('hex')
+}
+
+function hashPassword(password: string): string {
+  const salt = randomHex(12)
+  const digest = crypto.createHash('sha256').update(`${salt}:${password}`).digest('hex')
+  return `${salt}$${digest}`
+}
+
+function verifyPasswordHash(stored: string, password: string): boolean {
+  const idx = stored.indexOf('$')
+  if (idx <= 0) return false
+  const salt = stored.slice(0, idx)
+  const expected = stored.slice(idx + 1)
+  if (!salt || !expected) return false
+  const digest = crypto.createHash('sha256').update(`${salt}:${password}`).digest('hex')
+  return digest === expected
 }
 
 function randomHex(nBytes: number): string {
@@ -257,11 +274,18 @@ async function initSchemaAndSeed(db: DbExecutor): Promise<void> {
         display_name TEXT NOT NULL,
         theme TEXT NOT NULL DEFAULT 'lanterns',
         owner_key_hash TEXT NOT NULL,
+        password_hash TEXT NOT NULL DEFAULT '',
         email TEXT NOT NULL DEFAULT '',
         signed_only INTEGER NOT NULL DEFAULT 0,
         is_demo INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY,
+        handle TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_sessions_handle ON sessions(handle)`,
       `CREATE TABLE IF NOT EXISTS messages (
         id TEXT PRIMARY KEY,
         handle TEXT NOT NULL,
@@ -313,6 +337,11 @@ async function initSchemaAndSeed(db: DbExecutor): Promise<void> {
     'write'
   )
 
+  // Backfill password_hash column on pre-existing Turso tables
+  await db
+    .execute(`ALTER TABLE spaces ADD COLUMN password_hash TEXT NOT NULL DEFAULT ''`)
+    .catch(() => undefined)
+
   const demos: { handle: string; name: string; theme: ThemeId }[] = [
     { handle: 'mara', name: 'Mara', theme: 'lanterns' },
     { handle: 'gerald', name: 'Gerald', theme: 'receipt' },
@@ -325,12 +354,18 @@ async function initSchemaAndSeed(db: DbExecutor): Promise<void> {
       sql: `SELECT 1 FROM spaces WHERE handle = ?`,
       args: [d.handle],
     })
-    if (existing.rows.length > 0) continue
-    await db.execute({
-      sql: `INSERT OR IGNORE INTO spaces (handle, display_name, theme, owner_key_hash, email, signed_only, is_demo, created_at)
-            VALUES (?, ?, ?, ?, '', 0, 1, ?)`,
-      args: [d.handle, d.name, d.theme, hashToken(DEMO_OWNER_KEYS[d.handle]), now - 86_400_000],
-    })
+    if (existing.rows.length === 0) {
+      await db.execute({
+        sql: `INSERT OR IGNORE INTO spaces (handle, display_name, theme, owner_key_hash, email, signed_only, is_demo, created_at)
+              VALUES (?, ?, ?, ?, '', 0, 1, ?)`,
+        args: [d.handle, d.name, d.theme, hashToken(DEMO_OWNER_KEYS[d.handle]), now - 86_400_000],
+      })
+    } else {
+      await db.execute({
+        sql: `UPDATE spaces SET owner_key_hash = ?, is_demo = 1 WHERE handle = ? AND is_demo = 1`,
+        args: [hashToken(DEMO_OWNER_KEYS[d.handle]), d.handle],
+      })
+    }
     await insertSeedItems(db, d.handle, now)
   }
 }
@@ -355,7 +390,7 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
     {
       suffix: 'august',
       kind: 'wish',
-      body: 'I hope 2027 gives you the balcony, slow Sunday mornings, and tomatoes that actually survive you.',
+      body: 'I hope life gives you the balcony, slow Sunday mornings, and tomatoes that actually survive you.',
       mode: 'clue',
       name: '',
       prompt: 'How we met',
@@ -400,7 +435,7 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
     {
       suffix: 'noor',
       kind: 'note',
-      body: 'Honestly you are the calmest person in every chaotic room. Finish that kitchen song in 2027 — I still hum the half that exists.',
+      body: 'Honestly you are the calmest person in every chaotic room. Finish that kitchen song — I still hum the half that exists.',
       mode: 'signed',
       name: 'Noor',
       prompt: '',
@@ -433,11 +468,12 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
 
   notes.forEach((n, i) => {
     stmts.push({
-      sql: `INSERT OR IGNORE INTO messages (
+      sql: `INSERT INTO messages (
               id, handle, kind, body, sender_mode, sender_name, clue_prompt, clue_text,
               variant, doodle, song_title, opened, clue_revealed, kept_close, pinned,
               archived, reported, reactions, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, 0, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, 0, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET body = excluded.body`,
       args: [
         `seed_${handle}_${n.suffix}`,
         handle,
@@ -464,7 +500,7 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
       suffix: 'pl1',
       title: 'Midnight Drive & Warm Synth',
       sid: '37i9dQZF1DX4dyzvuaRJ0n',
-      note: 'Zero skips. Windows cracked, highway lights, pure 2027 reset energy.',
+      note: 'Zero skips. Windows cracked, Third Mainland lights, pure reset energy.',
       vibe: 'Late-night drive',
       mode: 'signed',
       name: 'Maya',
@@ -475,9 +511,9 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
     },
     {
       suffix: 'pl2',
-      title: 'Lofi Beats for Closing 2026',
+      title: 'Lofi Beats for Slow Sundays',
       sid: '37i9dQZF1DWWQRwui0ExPn',
-      note: 'Play from track 3 onward while packing up the year.',
+      note: 'Play from track 3 onward when your head needs peace and quiet.',
       vibe: 'Rainy Sunday coffee',
       mode: 'clue',
       name: '',
@@ -488,9 +524,9 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
     },
     {
       suffix: 'pl3',
-      title: 'Year-End Main Character Rotation',
+      title: 'Main Character Energy Rotation',
       sid: '37i9dQZF1DXcBWIGoYBM5M',
-      note: 'For walking into January like you already own the whole year.',
+      note: 'For stepping out like you already own the whole room.',
       vibe: 'Main character walk',
       mode: 'signed',
       name: 'Tobi',
@@ -503,10 +539,11 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
 
   playlists.forEach((p, i) => {
     stmts.push({
-      sql: `INSERT OR IGNORE INTO playlists (
+      sql: `INSERT INTO playlists (
               id, handle, title, spotify_url, spotify_kind, spotify_id, embed_url,
               note, vibe, track_count, sender_mode, sender_name, clue_text, variant, likes, created_at
-            ) VALUES (?, ?, ?, ?, 'playlist', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, 'playlist', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET title = excluded.title, note = excluded.note`,
       args: [
         `seed_${handle}_${p.suffix}`,
         handle,
@@ -531,7 +568,7 @@ async function insertSeedItems(db: DbExecutor, handle: string, now: number): Pro
 }
 
 async function suggestHandles(db: DbExecutor, base: string): Promise<string[]> {
-  const candidates = [`${base}2027`, `hey${base}`, `${base}-sky`, `${base}-trove`, `${base}26`]
+  const candidates = [`${base}-box`, `hey${base}`, `${base}-sky`, `${base}-trove`, `real-${base}`]
   const out: string[] = []
   for (const raw of candidates) {
     const c = sanitizeHandle(raw)
@@ -620,14 +657,16 @@ export async function getSpaceOwner(rawHandle: string): Promise<SpaceOwner | nul
   const pub = await getSpacePublic(rawHandle)
   if (!pub) return null
   const res = await db.execute({
-    sql: `SELECT email FROM spaces WHERE handle = ?`,
+    sql: `SELECT email, password_hash FROM spaces WHERE handle = ?`,
     args: [pub.handle],
   })
   const email = String(res.rows[0]?.email ?? '')
+  const passwordHash = String(res.rows[0]?.password_hash ?? '')
   return {
     ...pub,
     ...(email ? { email } : {}),
     hasEmail: email.length > 0,
+    hasPassword: passwordHash.length > 0,
   }
 }
 
@@ -635,6 +674,7 @@ export async function claimSpace(input: {
   handle?: string
   displayName?: string
   theme?: string
+  password?: string
   email?: string
 }) {
   const db = await getDb()
@@ -648,14 +688,22 @@ export async function claimSpace(input: {
   const theme: ThemeId = validTheme(input.theme) ? input.theme : 'lanterns'
   const displayName = (input.displayName?.trim() || formatDisplayName(handle)).slice(0, 36)
   const email = (input.email || '').trim().slice(0, 120)
+  const rawPass = (input.password || '').trim()
+  let passwordHash = ''
+  if (rawPass) {
+    if ([...rawPass].length < 4) {
+      throw new HttpError(400, 'Password must be at least 4 characters')
+    }
+    passwordHash = hashPassword(rawPass)
+  }
   const ownerKey = `trv_${randomHex(20)}`
   const now = Date.now()
 
   try {
     await db.execute({
-      sql: `INSERT INTO spaces (handle, display_name, theme, owner_key_hash, email, signed_only, is_demo, created_at)
-            VALUES (?, ?, ?, ?, ?, 0, 0, ?)`,
-      args: [handle, displayName, theme, hashToken(ownerKey), email, now],
+      sql: `INSERT INTO spaces (handle, display_name, theme, owner_key_hash, password_hash, email, signed_only, is_demo, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)`,
+      args: [handle, displayName, theme, hashToken(ownerKey), passwordHash, email, now],
     })
   } catch {
     throw new HttpError(409, 'That handle was just claimed — try another.')
@@ -679,12 +727,57 @@ export async function verifyOwner(rawHandle: string, ownerKey: string): Promise<
     args: [h],
   })
   if (res.rows.length === 0) throw new HttpError(404, 'Link not found')
-  if (String(res.rows[0].owner_key_hash) !== hashToken(ownerKey)) {
-    throw new HttpError(401, 'Invalid recovery key for this link')
+  const tokenHash = hashToken(ownerKey)
+  if (String(res.rows[0].owner_key_hash) !== tokenHash) {
+    const sess = await db.execute({
+      sql: `SELECT 1 FROM sessions WHERE token_hash = ? AND handle = ?`,
+      args: [tokenHash, h],
+    })
+    if (sess.rows.length === 0) {
+      throw new HttpError(401, 'Invalid recovery key for this link')
+    }
   }
   const owner = await getSpaceOwner(h)
   if (!owner) throw new HttpError(404, 'Link not found')
   return owner
+}
+
+export async function loginWithPassword(rawHandle: string, rawPassword: string) {
+  const db = await getDb()
+  const h = sanitizeHandle(rawHandle)
+  const pass = (rawPassword || '').trim()
+  if (!h || !pass) {
+    throw new HttpError(400, 'Enter both your username and password')
+  }
+  const res = await db.execute({
+    sql: `SELECT password_hash FROM spaces WHERE handle = ?`,
+    args: [h],
+  })
+  if (res.rows.length === 0) {
+    throw new HttpError(404, 'Username not found — check spelling or claim it first')
+  }
+  const storedHash = String(res.rows[0].password_hash ?? '')
+  if (!storedHash) {
+    throw new HttpError(
+      400,
+      'This link was opened without a password — use your private recovery link instead'
+    )
+  }
+  if (!verifyPasswordHash(storedHash, pass)) {
+    throw new HttpError(401, 'Wrong password — try again.')
+  }
+  const sessionKey = `trv_s_${randomHex(20)}`
+  await db.execute({
+    sql: `INSERT INTO sessions (token_hash, handle, created_at) VALUES (?, ?, ?)`,
+    args: [hashToken(sessionKey), h, Date.now()],
+  })
+  const space = await getSpaceOwner(h)
+  if (!space) throw new HttpError(404, 'Link not found')
+  return {
+    space,
+    ownerKey: sessionKey,
+    recoveryPath: `/recover?handle=${h}&key=${sessionKey}`,
+  }
 }
 
 export async function accessDemo(rawHandle: string) {
@@ -701,7 +794,13 @@ export async function accessDemo(rawHandle: string) {
 
 export async function updateSpace(
   handle: string,
-  patch: { displayName?: string; theme?: string; signedOnly?: boolean; email?: string }
+  patch: {
+    displayName?: string
+    theme?: string
+    signedOnly?: boolean
+    email?: string
+    password?: string
+  }
 ): Promise<SpaceOwner> {
   const db = await getDb()
   const h = sanitizeHandle(handle)
@@ -729,6 +828,15 @@ export async function updateSpace(
       sql: `UPDATE spaces SET email = ? WHERE handle = ?`,
       args: [patch.email.trim().slice(0, 120), h],
     })
+  }
+  if (patch.password !== undefined) {
+    const pw = patch.password.trim()
+    if ([...pw].length >= 4) {
+      await db.execute({
+        sql: `UPDATE spaces SET password_hash = ? WHERE handle = ?`,
+        args: [hashPassword(pw), h],
+      })
+    }
   }
   const updated = await getSpaceOwner(h)
   if (!updated) throw new HttpError(404, 'Space not found')
@@ -907,9 +1015,9 @@ export async function createPlaylist(
       if (!thumbnailUrl && meta.thumbnailUrl) thumbnailUrl = meta.thumbnailUrl
     }
   }
-  title = (title || '2027 Soundtrack Drop').slice(0, 100)
-  const note = (String(input.note || '').trim() || 'Queued up for your 2027 rotation.').slice(0, 180)
-  const vibe = (String(input.vibe || '').trim() || 'New Year reset').slice(0, 40)
+  title = (title || 'Soundtrack Drop').slice(0, 100)
+  const note = (String(input.note || '').trim() || 'Queued up for your heavy rotation.').slice(0, 180)
+  const vibe = (String(input.vibe || '').trim() || 'Good vibes only').slice(0, 40)
   const rawTracks = Number(input.trackCount)
   const trackCount = rawTracks >= 1 && rawTracks <= 250 ? Math.floor(rawTracks) : 12
   const rawMode = String(input.senderMode || 'anonymous')

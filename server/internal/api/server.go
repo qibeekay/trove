@@ -56,6 +56,7 @@ func (s *Server) registerRoutes() {
 
 	s.mux.HandleFunc("GET /api/v1/handles/{handle}/check", s.handleCheck)
 	s.mux.HandleFunc("POST /api/v1/spaces", s.handleClaimSpace)
+	s.mux.HandleFunc("POST /api/v1/auth/login", s.handleLogin)
 	s.mux.HandleFunc("GET /api/v1/spaces/{handle}", s.handleGetSpace)
 	s.mux.HandleFunc("POST /api/v1/spaces/{handle}/verify", s.handleVerifyOwner)
 	s.mux.HandleFunc("POST /api/v1/spaces/{handle}/demo-access", s.handleDemoAccess)
@@ -110,6 +111,29 @@ func (s *Server) handleClaimSpace(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, res)
+}
+
+func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	ip := ratelimit.ClientIP(r)
+	if !s.claimLimiter.Allow("login:" + ip) {
+		writeError(w, http.StatusTooManyRequests, "Too many login attempts — please wait a minute.")
+		return
+	}
+	var req model.LoginRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "Invalid login payload")
+		return
+	}
+	res, err := s.store.LoginWithPassword(req.Handle, req.Password)
+	if err != nil {
+		if errors.Is(err, store.ErrUnauthorized) {
+			writeError(w, http.StatusUnauthorized, "Wrong password — try again.")
+			return
+		}
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
 }
 
 func (s *Server) handleGetSpace(w http.ResponseWriter, r *http.Request) {
@@ -425,8 +449,8 @@ func (s *Server) handleOGMetaJSON(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"title":       "Leave a 2027 wish or playlist for " + sp.DisplayName + " — Trove",
-		"description": "Send an anonymous note, playful clue, memory, or Spotify playlist to " + sp.DisplayName + ".",
+		"title":       "Leave an honest note or playlist for " + sp.DisplayName + " — Trove",
+		"description": "Talk am with full chest, drop a small clue, hide face, or recommend a Spotify playlist for " + sp.DisplayName + ".",
 		"image":       origin + "/og/" + sp.Handle + ".png?theme=" + string(sp.Theme),
 		"url":         origin + "/" + sp.Handle,
 		"card":        "summary_large_image",

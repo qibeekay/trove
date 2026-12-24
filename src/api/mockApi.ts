@@ -43,6 +43,7 @@ interface StoredSpace {
   displayName: string
   theme: WorldId
   ownerKey: string
+  password: string
   email: string
   signedOnly: boolean
   isDemo: boolean
@@ -74,6 +75,7 @@ function toOwner(sp: StoredSpace): SpaceOwner {
     createdAt: sp.createdAt,
     email: sp.email || undefined,
     hasEmail: Boolean(sp.email),
+    hasPassword: Boolean(sp.password),
   }
 }
 
@@ -104,7 +106,8 @@ export function createMockTroveApi(): TroveApi {
       handle,
       displayName,
       theme,
-      ownerKey: `demo-key-${handle}-2027`,
+      ownerKey: `demo-key-${handle}`,
+      password: '',
       email: '',
       signedOnly: false,
       isDemo: true,
@@ -115,7 +118,7 @@ export function createMockTroveApi(): TroveApi {
   }
 
   const suggest = (base: string) =>
-    [`${base}2027`, `hey${base}`, `${base}-sky`, `${base}-trove`]
+    [`hey${base}`, `${base}-sky`, `${base}-trove`, `${base}-box`]
       .map(sanitizeHandle)
       .filter((c) => c.length >= 3 && !RESERVED.has(c) && !spaces.has(c))
       .slice(0, 3)
@@ -141,6 +144,10 @@ export function createMockTroveApi(): TroveApi {
       const handle = sanitizeHandle(params.handle)
       if (handle.length < 3) throw new Error('Handle must be at least 3 characters')
       if (RESERVED.has(handle) || spaces.has(handle)) throw new Error('Handle already claimed')
+      const rawPass = (params.password ?? '').trim()
+      if (rawPass && rawPass.length < 4) {
+        throw new Error('Password must be at least 4 characters')
+      }
       const ownerKey = `trv_mock_${Math.random().toString(36).slice(2, 14)}`
       const sp: StoredSpace = {
         handle,
@@ -148,6 +155,7 @@ export function createMockTroveApi(): TroveApi {
           params.displayName?.trim() || handle.charAt(0).toUpperCase() + handle.slice(1),
         theme: params.theme,
         ownerKey,
+        password: rawPass,
         email: params.email?.trim() ?? '',
         signedOnly: false,
         isDemo: false,
@@ -160,6 +168,25 @@ export function createMockTroveApi(): TroveApi {
         space: toOwner(sp),
         ownerKey,
         recoveryPath: `/recover?handle=${handle}&key=${ownerKey}`,
+      }
+    },
+
+    async loginWithPassword({ handle: rawH, password }): Promise<ClaimResult> {
+      const handle = sanitizeHandle(rawH)
+      const sp = spaces.get(handle)
+      if (!sp) throw new Error('Username not found — check spelling or claim it first')
+      if (!sp.password) {
+        throw new Error(
+          'This link was opened without a password — use your private recovery link instead'
+        )
+      }
+      if (sp.password !== password.trim()) {
+        throw new Error('Wrong password — try again.')
+      }
+      return {
+        space: toOwner(sp),
+        ownerKey: sp.ownerKey,
+        recoveryPath: `/recover?handle=${handle}&key=${sp.ownerKey}`,
       }
     },
 
@@ -192,6 +219,9 @@ export function createMockTroveApi(): TroveApi {
       if (patch.theme !== undefined) sp.theme = patch.theme
       if (patch.signedOnly !== undefined) sp.signedOnly = patch.signedOnly
       if (patch.email !== undefined) sp.email = patch.email.trim()
+      if (patch.password !== undefined && patch.password.trim().length >= 4) {
+        sp.password = patch.password.trim()
+      }
       return toOwner(sp)
     },
 
@@ -294,14 +324,14 @@ export function createMockTroveApi(): TroveApi {
       const pl: PlaylistDrop = {
         id: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         handle: sp.handle,
-        title: draft.title.trim() || '2027 Soundtrack Drop',
+        title: draft.title.trim() || 'Soundtrack Drop',
         spotifyUrl: parsed.canonicalUrl,
         spotifyKind: parsed.spotifyKind,
         spotifyId: parsed.spotifyId,
         embedUrl: parsed.embedUrl,
         thumbnailUrl: draft.thumbnailUrl || undefined,
-        note: draft.note.trim() || 'Queued up for your 2027 rotation.',
-        vibe: draft.vibe || 'New Year reset',
+        note: draft.note.trim() || 'Queued up for your rotation.',
+        vibe: draft.vibe || 'Good vibes only',
         trackCount: draft.trackCount || 12,
         senderMode: draft.senderMode,
         senderName:

@@ -25,16 +25,16 @@ export const WORLD_LIST: WorldMeta[] = [
     tagline: 'Floating paper lights over a woodblock night river',
     swatch: '#FF8552',
     celebration: 'Released into the night sky',
-    heroHook: 'Somebody left a light on for your 2027.',
+    heroHook: 'Somebody left a light on for you.',
     demoHandle: 'mara',
   },
   {
     id: 'receipt',
-    name: '2026 Receipt',
-    tagline: 'Dry jokes & itemized memories on thermal paper',
+    name: 'Receipt',
+    tagline: 'Dry jokes & itemized gists on thermal paper',
     swatch: '#FF5C9A',
-    celebration: 'Rung up on the 2026 tab',
-    heroHook: '2026, itemised. No refunds, no exchanges.',
+    celebration: 'Rung up on the tab',
+    heroHook: 'Everything itemised. No refunds, no stories.',
     demoHandle: 'gerald',
   },
   {
@@ -43,15 +43,15 @@ export const WORLD_LIST: WorldMeta[] = [
     tagline: 'Warm washi graph grid, blossoms & peeled sticky notes',
     swatch: '#FFB81C',
     celebration: 'Pinned onto the desk',
-    heroHook: 'Close 2026 with notes worth keeping.',
+    heroHook: 'Collect honest notes worth keeping.',
     demoHandle: 'amara',
   },
   {
     id: 'mixtape',
     name: 'Mixtape',
-    tagline: 'Obsidian grooves, Side A memories & Side B wishes',
+    tagline: 'Obsidian grooves, Side A memories & Side B gists',
     swatch: '#EC6CA6',
-    celebration: 'Pressed onto the 2027 tape',
+    celebration: 'Pressed onto the tape',
     heroHook: 'Save the memories and the soundtrack.',
     demoHandle: 'devon',
   },
@@ -181,9 +181,9 @@ export const CLUE_PROMPTS = [
 
 export const VIBE_OPTIONS = [
   'Late-night drive',
-  'New Year reset',
+  'Good vibes only',
   'Main character walk',
-  'Rainy Sunday coffee',
+  'Rainy Sunday chill',
   'High-energy gym',
   'Soft nostalgia',
 ]
@@ -243,7 +243,7 @@ export const SAMPLE_MESSAGES: TroveMessage[] = [
     id: 'august',
     handle: 'demo',
     kind: 'wish',
-    body: 'I hope 2027 gives you the balcony, slow Sunday mornings, and tomatoes that actually survive you.',
+    body: 'May soft life, peace of mind, slow Sunday mornings, and plants that actually survive locate you.',
     senderMode: 'clue',
     cluePrompt: 'How we met',
     clueText: 'We met in August',
@@ -261,7 +261,7 @@ export const SAMPLE_MESSAGES: TroveMessage[] = [
     id: 'wedding',
     handle: 'demo',
     kind: 'memory',
-    body: 'You laughed so hard at Dev’s wedding speech that the microphone picked it up. It’s on the video. I have watched it eleven times.',
+    body: 'You laughed so loud at Dev’s wedding speech that the MC’s microphone picked it up. It’s on the video — I don watch am eleven times.',
     senderMode: 'anonymous',
     variant: 4,
     doodle: 'arc',
@@ -277,7 +277,7 @@ export const SAMPLE_MESSAGES: TroveMessage[] = [
     id: 'dad',
     handle: 'demo',
     kind: 'wish',
-    body: 'Book the dentist. Call your grandmother on Sundays. And go to Lisbon, because I already told everyone you’re going.',
+    body: 'Book the dentist. Call your grandmother on Sundays. And take that trip, because I already told everybody you’re going.',
     senderMode: 'signed',
     senderName: 'Dad',
     variant: 3,
@@ -294,7 +294,7 @@ export const SAMPLE_MESSAGES: TroveMessage[] = [
     id: 'noor',
     handle: 'demo',
     kind: 'note',
-    body: 'Honestly you are the calmest person in every chaotic room. Finish the kitchen song in 2027 — I still hum the half that exists.',
+    body: 'Honestly you are the calmest person in every chaotic room. Finish that kitchen song abeg — I still hum the half that exists.',
     senderMode: 'signed',
     senderName: 'Noor',
     variant: 1,
@@ -337,7 +337,7 @@ export const SAMPLE_PLAYLISTS: PlaylistDrop[] = [
     spotifyKind: 'playlist',
     spotifyId: '37i9dQZF1DX4dyzvuaRJ0n',
     embedUrl: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX4dyzvuaRJ0n?utm_source=generator&theme=0',
-    note: 'Zero skips. Windows cracked, highway lights, pure 2027 reset energy.',
+    note: 'Zero skips. Windows cracked, Third Mainland night lights, pure cruise energy.',
     vibe: 'Late-night drive',
     trackCount: 14,
     senderMode: 'signed',
@@ -349,13 +349,13 @@ export const SAMPLE_PLAYLISTS: PlaylistDrop[] = [
   {
     id: 'pl-demo-2',
     handle: 'demo',
-    title: 'Lofi Beats for Closing 2026',
+    title: 'Lofi & Alté for Quiet Nights',
     spotifyUrl: 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn',
     spotifyKind: 'playlist',
     spotifyId: '37i9dQZF1DWWQRwui0ExPn',
     embedUrl: 'https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0',
-    note: 'Play this from track 3 onward while packing up the year.',
-    vibe: 'Rainy Sunday coffee',
+    note: 'Play this from track 3 onward when everywhere finally quiet.',
+    vibe: 'Rainy Sunday chill',
     trackCount: 11,
     senderMode: 'clue',
     clueText: 'We shared headphones on the March train 🎧',
@@ -366,12 +366,12 @@ export const SAMPLE_PLAYLISTS: PlaylistDrop[] = [
   {
     id: 'pl-demo-3',
     handle: 'demo',
-    title: 'Year-End Main Character Rotation',
+    title: 'Main Character Heavy Rotation',
     spotifyUrl: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
     spotifyKind: 'playlist',
     spotifyId: '37i9dQZF1DXcBWIGoYBM5M',
     embedUrl: 'https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator&theme=0',
-    note: 'Walk into January like you already own the whole calendar.',
+    note: 'Step out like you already own the whole street.',
     vibe: 'Main character walk',
     trackCount: 18,
     senderMode: 'signed',
@@ -393,17 +393,17 @@ export function sanitizeHandle(raw: string): string {
 
 export function getSenderLabel(
   item: Pick<TroveMessage, 'senderMode' | 'senderName' | 'clueText' | 'clueRevealed'>,
-  fallbackUnsigned = 'Anonymous',
+  fallbackNoName = 'No name',
   revealUnmasked = false
 ): string {
   if (item.senderMode === 'signed' && item.senderName) return item.senderName
   if (item.senderMode === 'clue' && item.clueText) {
-    return item.clueRevealed || revealUnmasked ? item.clueText : 'Clue inside'
+    return item.clueRevealed || revealUnmasked ? item.clueText : 'Small clue inside'
   }
-  return fallbackUnsigned
+  return fallbackNoName
 }
 
-export function getPlaylistSenderLabel(pl: PlaylistDrop, fallback = 'Anonymous'): string {
+export function getPlaylistSenderLabel(pl: PlaylistDrop, fallback = 'No name'): string {
   if (pl.senderMode === 'signed' && pl.senderName) return pl.senderName
   if (pl.senderMode === 'clue' && pl.clueText) return `Clue: ${pl.clueText}`
   return fallback

@@ -4,7 +4,7 @@ import { useDemoAccessMutation } from '../api/queries'
 import { notify } from '../components/ToastHost'
 import { SAMPLE_MESSAGES, SAMPLE_PLAYLISTS, sanitizeHandle } from '../data/catalog'
 import { WorldStage } from '../stage/WorldStage'
-import { useLocalTroveStore } from '../store/localStore'
+import { isDemoHandleName, useLocalTroveStore } from '../store/localStore'
 import { runViewTransition } from '../utils/viewTransition'
 
 export default function HomePage() {
@@ -16,14 +16,17 @@ export default function HomePage() {
   const toggleFavourite = useLocalTroveStore((s) => s.togglePlaygroundFavourite)
   const activeHandle = useLocalTroveStore((s) => s.activeHandle)
   const guestKeys = useLocalTroveStore((s) => s.guestKeys)
-  const saveGuestKey = useLocalTroveStore((s) => s.saveGuestKey)
+  const startDemoSession = useLocalTroveStore((s) => s.startDemoSession)
 
   const [openId, setOpenId] = useState<string | null>(null)
   const demoMutation = useDemoAccessMutation()
 
-  const validActiveHandle = activeHandle && guestKeys[activeHandle] ? activeHandle : null
+  const validActiveHandle =
+    activeHandle && !isDemoHandleName(activeHandle) && guestKeys[activeHandle]
+      ? activeHandle
+      : null
 
-  // Support legacy Folder B `?to=handle(&mode=mixtape)` query links automatically
+  // Support legacy `?to=handle(&mode=mixtape)` query links automatically
   useEffect(() => {
     const legacyTo = searchParams.get('to')
     const legacyMode = searchParams.get('mode')
@@ -36,7 +39,7 @@ export default function HomePage() {
   }, [searchParams, navigate])
 
   useEffect(() => {
-    document.title = 'Trove — 2026 → 2027 Wishes, Memories & Playlists'
+    document.title = 'Trove — Notes, Secret Clues & Spotify Mixtapes'
   }, [])
 
   const go = (path: string) => {
@@ -48,10 +51,11 @@ export default function HomePage() {
   const handleExploreDemo = (handle: string) => {
     demoMutation.mutate(handle, {
       onSuccess: (res) => {
-        saveGuestKey(res.space.handle, res.ownerKey)
+        // Ephemeral demo preview only — never overwrites the user's account
+        startDemoSession(res.space.handle, res.ownerKey)
         setPlaygroundWorld(res.space.theme)
-        notify(`Opened ${res.space.displayName}’s demo inbox`)
-        go('/inbox')
+        notify(`Previewing ${res.space.displayName}’s demo — claim your own link anytime!`)
+        go(`/inbox?demo=${res.space.handle}`)
       },
       onError: () => {
         go(`/${handle}`)

@@ -81,13 +81,13 @@ export function FocusedShareContent({
   const [inviteTab, setInviteTab] = useState<'card' | 'link'>('card')
   const [editingText, setEditingText] = useState(false)
   const [includeClue, setIncludeClue] = useState(true)
-  const [msgHeadline, setMsgHeadline] = useState('Before 2026 ends, tell me something honest.')
+  const [msgHeadline, setMsgHeadline] = useState('Tell me something honest.')
   const [msgSubline, setMsgSubline] = useState(
-    'Leave a 2027 wish, a favorite memory, or a playful clue.'
+    'If you get mind, talk am with full chest — or hide face and drop small clue.'
   )
   const [mixHeadline, setMixHeadline] = useState(`Queue a song for ${space.displayName}`)
   const [mixSubline, setMixSubline] = useState(
-    'Drop a Spotify track, album, or playlist I need on repeat in 2027.'
+    'No dulling — drop a Spotify track, album, or playlist I need on repeat.'
   )
   const [exporting, setExporting] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
@@ -231,12 +231,12 @@ export function FocusedShareContent({
             <div className="space-y-1">
               <span className="inline-flex items-center gap-1.5 font-mono-tab text-[11px] font-bold uppercase opacity-80">
                 <Sparkles className="size-3.5" />
-                {playlists.length > 0 ? `Single Playlist (${playlists.length})` : '2026 Summary'}
+                {playlists.length > 0 ? `Single Playlist (${playlists.length})` : 'Vault Summary'}
               </span>
               <p className="font-display text-base font-bold leading-snug">
                 {playlists.length > 0
                   ? 'Share one queued Spotify drop'
-                  : 'Share your 2026→2027 totals'}
+                  : 'Share your Trove totals'}
               </p>
             </div>
             <ChevronRight className="size-4 shrink-0 opacity-70" />
@@ -253,7 +253,7 @@ export function FocusedShareContent({
               }}
               className="cursor-pointer text-xs font-bold underline underline-offset-4 opacity-75 hover:opacity-100"
             >
-              Or share your 2026 Summary count card →
+              Or share your Vault Summary count card →
             </button>
           </div>
         )}
@@ -400,8 +400,8 @@ export function FocusedShareContent({
         : mode === 'invite-mixtape'
           ? 'Share Spotify Mixtape invite'
           : mode === 'summary'
-            ? 'Share 2026 Summary'
-            : 'Share Wishes & Clues invite'
+            ? 'Share Vault Summary'
+            : 'Share Notes & Clues invite'
 
   const payload: SharePayload =
     mode === 'message' && activeMessage
@@ -416,12 +416,12 @@ export function FocusedShareContent({
 
   const socialCaption =
     mode === 'message' && activeMessage
-      ? `Someone left this in my 2026→2027 Trove. Leave me a wish or secret clue: ${messageUrl}`
+      ? `Somebody dropped this in my Trove. Hide face, leave small clue, or talk am with full chest: ${messageUrl}`
       : mode === 'playlist' && activePlaylist
-        ? `Spinning "${activePlaylist.title}" on my 2027 Mixtape. Drop a song or playlist for me: ${mixtapeUrl}`
+        ? `Spinning "${activePlaylist.title}" on my Mixtape. Drop a jam or playlist for me: ${mixtapeUrl}`
         : mode === 'invite-mixtape'
           ? `${mixHeadline} Drop a Spotify song or playlist here: ${mixtapeUrl}`
-          : `${msgHeadline} Leave a 2027 wish, memory, or clue here: ${messageUrl}`
+          : `${msgHeadline} Hide face or talk am with full chest here: ${messageUrl}`
 
   const handleExportOrShare = async (preferNativeShare: boolean) => {
     if (exporting) return

@@ -27,9 +27,9 @@ interface VisitorNoteComposerProps {
 }
 
 const KINDS: { id: MessageKind; label: string; sub: string }[] = [
-  { id: 'wish', label: '2027 Wish', sub: 'A hope or blessing for next year' },
-  { id: 'memory', label: '2026 Memory', sub: 'A moment you shared together' },
-  { id: 'note', label: 'Playful Note', sub: 'Honest, sweet, or unspoken' },
+  { id: 'wish', label: 'Good Wish', sub: 'Prayer, blessing, or soft-life wish' },
+  { id: 'memory', label: 'Sweet Memory', sub: 'One moment una no fit forget' },
+  { id: 'note', label: 'Confession / Gist', sub: 'Talk wetin dey your mind' },
 ]
 
 export function VisitorNoteComposer({
@@ -130,24 +130,24 @@ export function VisitorNoteComposer({
               onChange={(e) => onUpdate({ body: e.target.value })}
               placeholder={
                 draft.kind === 'memory'
-                  ? 'Remind them of a 2026 moment you never want to forget…'
+                  ? 'Remind them of one memory wey still dey make you laugh…'
                   : draft.kind === 'wish'
-                    ? `What do you hope 2027 brings ${recipientName}?`
-                    : 'Say what you never quite got around to telling them…'
+                    ? `Drop a sweet prayer or good wish for ${recipientName}…`
+                    : 'Talk wetin dey your chest — confession, hype, or honest gist…'
               }
               className="w-full resize-none rounded-2xl bg-transparent p-4 text-base leading-relaxed focus:outline-none"
               style={{ border: '1.5px solid var(--t-border-strong)' }}
             />
           </div>
 
-          {/* 3. Identity: Anonymous, Clue, or Signed */}
+          {/* 3. Identity: Hide face, Small clue, or Full chest */}
           <div className="space-y-3">
             <span className="block font-mono-tab text-[11px] font-bold uppercase tracking-wider opacity-75">
-              3. How should it be signed?
+              3. Who dey talk? (Hide face or talk am with full chest)
             </span>
             {signedOnly ? (
               <p className="text-xs opacity-80">
-                {recipientName} currently accepts signed messages only.
+                {recipientName} set am to Full Chest only — add your name below!
               </p>
             ) : (
               <div
@@ -159,9 +159,9 @@ export function VisitorNoteComposer({
               >
                 {(
                   [
-                    ['anonymous', 'Anonymous', EyeOff],
-                    ['clue', 'Anonymous + clue', HelpCircle],
-                    ['signed', 'With my name', UserCheck],
+                    ['anonymous', 'Hide face (No name)', EyeOff],
+                    ['clue', 'Drop small clue', HelpCircle],
+                    ['signed', 'Full chest (My name)', UserCheck],
                   ] as [SenderMode, string, typeof EyeOff][]
                 ).map(([mode, label, Icon]) => {
                   const active = draft.senderMode === mode
@@ -188,15 +188,24 @@ export function VisitorNoteComposer({
             )}
 
             {(signedOnly || draft.senderMode === 'signed') && (
-              <input
-                type="text"
-                maxLength={48}
-                value={draft.senderName}
-                onChange={(e) => onUpdate({ senderName: e.target.value })}
-                placeholder="Your name or nickname"
-                className="w-full rounded-xl bg-transparent px-4 py-2.5 text-sm font-medium focus:outline-none sm:max-w-sm"
-                style={{ border: '1px solid var(--t-border-strong)' }}
-              />
+              <div className="space-y-1">
+                <input
+                  type="text"
+                  maxLength={48}
+                  value={draft.senderName}
+                  onChange={(e) => onUpdate({ senderName: e.target.value })}
+                  placeholder="If you get mind, put your name with full chest…"
+                  className="w-full rounded-xl bg-transparent px-4 py-2.5 text-sm font-medium focus:outline-none sm:max-w-md"
+                  style={{ border: '1px solid var(--t-border-strong)' }}
+                />
+              </div>
+            )}
+
+            {!signedOnly && draft.senderMode === 'anonymous' && (
+              <p className="text-xs opacity-75">
+                Ghost mode active — nobody go know say na you drop am. (Or if you get mind, talk am
+                with full chest!)
+              </p>
             )}
 
             {!signedOnly && draft.senderMode === 'clue' && (
@@ -225,7 +234,7 @@ export function VisitorNoteComposer({
                   maxLength={100}
                   value={draft.clueText}
                   onChange={(e) => onUpdate({ clueText: e.target.value })}
-                  placeholder="Drop a hint, nickname, or emoji clue (e.g. August oat latte ☕)"
+                  placeholder="Give small expo, nickname, or emoji make dem guess…"
                   className="w-full rounded-xl bg-transparent px-4 py-2.5 text-sm font-medium focus:outline-none"
                   style={{ border: '1px solid var(--t-border-strong)' }}
                 />
@@ -326,7 +335,7 @@ export function VisitorNoteComposer({
             <span className="masking-tape -top-2.5 left-1/2 h-5 w-24 -translate-x-1/2 -rotate-1" />
             <div className="flex items-center justify-between text-xs font-semibold" style={{ color: palette.muted }}>
               <span className="uppercase">{draft.kind} · For {recipientName}</span>
-              <span className="font-mono-tab">2026→2027</span>
+              <span className="font-mono-tab">SEALED NOTE</span>
             </div>
 
             <div className="relative my-5">
@@ -334,7 +343,7 @@ export function VisitorNoteComposer({
                 <DoodleArt doodle={draft.doodle} stroke={palette.ink} />
               </div>
               <p className="relative z-10 break-words font-display text-xl font-semibold leading-snug">
-                “{draft.body.trim() || 'Your 2027 wish, core memory, or honest note appears right here…'}”
+                “{draft.body.trim() || 'Your wish, memory, or full-chest gist appears right here…'}”
               </p>
               {draft.songTitle.trim() && (
                 <p className="mt-2 font-mono-tab text-[11px] font-bold">
@@ -347,15 +356,15 @@ export function VisitorNoteComposer({
               {!signedOnly && draft.senderMode === 'clue' && (
                 <p className="mb-1 opacity-85">
                   <strong>Clue ({draft.cluePrompt}):</strong>{' '}
-                  {draft.clueText.trim() || 'Hidden until tapped'}
+                  {draft.clueText.trim() || 'Hidden until opened'}
                 </p>
               )}
               <p className="font-bold">
                 {signedOnly || draft.senderMode === 'signed'
-                  ? `— ${draft.senderName.trim() || 'Your name'}`
+                  ? `— ${draft.senderName.trim() || 'Full chest (your name)'}`
                   : draft.senderMode === 'clue'
-                    ? '— Mystery friend (with clue)'
-                    : '— Anonymous'}
+                    ? '— Mystery friend (left small clue)'
+                    : '— Somebody wey hide face'}
               </p>
             </div>
           </div>

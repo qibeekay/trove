@@ -196,7 +196,7 @@ function drawRecordMixCard(
   ctx.fillStyle = 'rgba(244, 239, 230, 0.62)'
   ctx.textAlign = 'right'
   ctx.font = `500 ${isStory ? 26 : 22}px "Martian Mono", monospace`
-  ctx.fillText('2026 → 2027', w - padX, padY - 4)
+  ctx.fillText('NOTES · CLUES · MIX', w - padX, padY - 4)
   ctx.textAlign = 'left'
 
   // Geometry for Polaroid Sleeve + Peeking Metallic Vinyl Disc
@@ -440,7 +440,7 @@ function drawRecordMixCard(
   const metaX = thumbX + thumbSize + (isStory ? 22 : 18)
   const rightX = artX + artW
 
-  let chinTitle = `${space.displayName}’s 2027 Mix`
+  let chinTitle = `${space.displayName}’s Mix`
   let chinSub = 'Drop a Spotify track or playlist'
   let chinRight = 'Side A'
 
@@ -451,13 +451,13 @@ function drawRecordMixCard(
   } else if (payload.kind === 'message') {
     chinTitle =
       payload.message.songTitle ||
-      (payload.message.kind === 'memory' ? '2026 Memory' : '2027 Liner Note')
-    chinSub = getSenderLabel(payload.message, 'Anonymous', payload.includeClue)
+      (payload.message.kind === 'memory' ? 'Sweet Memory' : 'Liner Note')
+    chinSub = getSenderLabel(payload.message, 'No name', payload.includeClue)
     chinRight = payload.message.kind === 'memory' ? 'Side A' : 'Side B'
   } else if (payload.kind === 'summary') {
-    chinTitle = `${space.displayName}’s 2026 Crate`
+    chinTitle = `${space.displayName}’s Crate`
     chinSub = `${payload.activity.playlists} playlists · ${payload.activity.total} notes`
-    chinRight = '2026 → 2027'
+    chinRight = 'Trove Vault'
   }
 
   ctx.fillStyle = '#141210'
@@ -720,7 +720,7 @@ function drawPeeledStickyCard(
   const topInk = isDark ? '#FFFFFF' : '#161310'
   const topMuted = isDark ? 'rgba(255, 255, 255, 0.72)' : '#5C5347'
 
-  // Top Header: "Trove" left, "2026 → 2027" right
+  // Top Header: "Trove" left, "NOTES · CLUES · MIX" right
   const padX = 84
   const padY = isStory ? 112 : 74
   ctx.fillStyle = topInk
@@ -730,8 +730,8 @@ function drawPeeledStickyCard(
 
   ctx.fillStyle = topMuted
   ctx.textAlign = 'right'
-  ctx.font = `500 ${isStory ? 29 : 24}px "Martian Mono", monospace`
-  ctx.fillText('2026 → 2027', w - padX, padY - 4)
+  ctx.font = `500 ${isStory ? 27 : 22}px "Martian Mono", monospace`
+  ctx.fillText('NOTES · CLUES · MIX', w - padX, padY - 4)
   ctx.textAlign = 'left'
 
   // Select Sticky Note Variant Color
@@ -783,10 +783,10 @@ function drawPeeledStickyCard(
   if (payload.kind === 'message') {
     const kindLabel =
       payload.message.kind === 'memory'
-        ? '2026 MEMORY'
+        ? 'SWEET MEMORY'
         : payload.message.kind === 'wish'
-          ? '2027 WISH'
-          : 'SECRET NOTE'
+          ? 'GOOD WISH'
+          : 'CONFESSION / GIST'
     ctx.fillStyle = noteColor.muted
     ctx.font = `600 ${isStory ? 26 : 21}px "Plus Jakarta Sans", sans-serif`
     ctx.fillText(`FOR ${space.displayName.toUpperCase()} · ${kindLabel}`, textX, topY)
@@ -834,8 +834,8 @@ function drawPeeledStickyCard(
 
     const sender =
       payload.message.senderMode === 'clue' && !payload.includeClue
-        ? 'Someone left a clue'
-        : getSenderLabel(payload.message, 'Anonymous', payload.includeClue)
+        ? 'Somebody dropped a clue'
+        : getSenderLabel(payload.message, 'No name (hid face)', payload.includeClue)
 
     ctx.fillStyle = noteColor.ink
     ctx.font = `700 ${isStory ? 32 : 25}px "Plus Jakarta Sans", sans-serif`
@@ -843,7 +843,7 @@ function drawPeeledStickyCard(
   } else if (payload.kind === 'summary') {
     ctx.fillStyle = noteColor.muted
     ctx.font = `600 ${isStory ? 26 : 21}px "Plus Jakarta Sans", sans-serif`
-    ctx.fillText(`${space.displayName.toUpperCase()}’S 2026 → 2027 VAULT`, textX, topY)
+    ctx.fillText(`${space.displayName.toUpperCase()}’S TROVE VAULT`, textX, topY)
 
     ctx.fillStyle = noteColor.ink
     ctx.font = `800 ${isStory ? 148 : 108}px "Bricolage Grotesque", sans-serif`
@@ -877,7 +877,7 @@ function drawPeeledStickyCard(
     ctx.fillStyle = noteColor.muted
     ctx.font = `600 ${isStory ? 26 : 21}px "Plus Jakarta Sans", sans-serif`
     ctx.fillText(
-      `FOR ${space.displayName.toUpperCase()} · ANONYMOUS OR WITH A CLUE`,
+      `FOR ${space.displayName.toUpperCase()} · FULL CHEST OR HIDE FACE`,
       textX,
       topY
     )
@@ -931,7 +931,7 @@ function drawPeeledStickyCard(
 }
 
 /**
- * ELEVATED 2026 RECEIPT TICKET CARD:
+ * ELEVATED RECEIPT TICKET CARD:
  * Archival serrated thermal slip over vibrant rose studio backdrop with clean editorial hierarchy.
  */
 function drawReceiptTicketCard(
@@ -964,7 +964,7 @@ function drawReceiptTicketCard(
   ctx.fillText('Trove', padX, padY)
   ctx.textAlign = 'right'
   ctx.font = `600 ${isStory ? 27 : 22}px "Martian Mono", monospace`
-  ctx.fillText('2026 → 2027', w - padX, padY - 4)
+  ctx.fillText('NO REFUNDS', w - padX, padY - 4)
 
   const tw = w - padX * 2
   const th = isStory ? 1080 : 680
@@ -1001,13 +1001,13 @@ function drawReceiptTicketCard(
   ctx.fillStyle = '#14110E'
   ctx.textAlign = 'left'
   ctx.font = `${isStory ? 132 : 96}px "Six Caps", "Arial Narrow", sans-serif`
-  ctx.fillText(`${space.displayName.toUpperCase()}’S 2026 TAB`, lx, ty + (isStory ? 156 : 112))
+  ctx.fillText(`${space.displayName.toUpperCase()}’S TAB`, lx, ty + (isStory ? 156 : 112))
 
   drawDashed(ctx, lx, ty + (isStory ? 190 : 136), tx + tw - inPad)
 
   const bodyY = ty + (isStory ? 265 : 190)
   if (payload.kind === 'message') {
-    const sender = getSenderLabel(payload.message, 'ANONYMOUS', payload.includeClue).toUpperCase()
+    const sender = getSenderLabel(payload.message, 'NO NAME', payload.includeClue).toUpperCase()
     ctx.fillStyle = '#5E5A52'
     ctx.font = `700 ${isStory ? 24 : 19}px "Martian Mono", monospace`
     ctx.fillText(`ITEM · ${payload.message.kind.toUpperCase()} · FROM ${sender}`, lx, bodyY)
@@ -1026,8 +1026,8 @@ function drawReceiptTicketCard(
     )
   } else if (payload.kind === 'summary') {
     const rows: [string, string][] = [
-      ['2026 MEMORIES', `x ${payload.activity.memories}`],
-      ['2027 WISHES', `x ${payload.activity.wishes}`],
+      ['SWEET MEMORIES', `x ${payload.activity.memories}`],
+      ['GOOD WISHES', `x ${payload.activity.wishes}`],
       ['SPOTIFY RECORDS', `x ${payload.activity.playlists}`],
       ['EMOTIONAL TAX', '0.00'],
     ]
@@ -1043,9 +1043,9 @@ function drawReceiptTicketCard(
   } else {
     ctx.fillStyle = '#5E5A52'
     ctx.font = `700 ${isStory ? 24 : 19}px "Martian Mono", monospace`
-    ctx.fillText('CUSTOMER COPY · ANONYMOUS OR WITH CLUE', lx, bodyY)
+    ctx.fillText('CUSTOMER COPY · FULL CHEST OR HIDE FACE', lx, bodyY)
 
-    const hl = payload.kind === 'invite-message' ? payload.headline : 'Leave an honest line on my 2026 tab.'
+    const hl = payload.kind === 'invite-message' ? payload.headline : 'Leave an honest line on my tab.'
     const sub = payload.kind === 'invite-message' ? payload.subline : ''
     const sz = isStory ? 66 : 46
     ctx.fillStyle = '#14110E'

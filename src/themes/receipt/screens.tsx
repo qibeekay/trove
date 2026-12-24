@@ -1,16 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import {
   Archive,
-  Check,
-  Copy,
   Flag,
-  KeyRound,
   Settings,
   Share2,
   Star,
   Trash2,
 } from 'lucide-react'
+import { ClaimAndLoginCard } from '../../components/ClaimAndLoginCard'
 import { DualLinkShareBar } from '../../components/DualLinkShareBar'
 import { OwnerPlaylistsDeck } from '../../components/OwnerPlaylistsDeck'
 import { RecoveryKeyModal } from '../../components/RecoveryKeyModal'
@@ -204,13 +203,31 @@ export function ReceiptHome(props: HomeScreenProps) {
         sound={sound}
         onToggleSound={onToggleSound}
         rightAction={
-          <button
-            type="button"
-            onClick={activeHandle ? onOpenInbox : onClaim}
-            className="h-10 cursor-pointer bg-rc-go px-3.5 font-rc text-xs font-extrabold uppercase text-rc-ink hover:bg-white"
-          >
-            {activeHandle ? `TAB: ${activeHandle}` : 'CLAIM TAB'}
-          </button>
+          activeHandle ? (
+            <button
+              type="button"
+              onClick={onOpenInbox}
+              className="h-10 cursor-pointer bg-rc-go px-3.5 font-rc text-xs font-extrabold uppercase text-rc-ink hover:bg-white"
+            >
+              TAB: {activeHandle}
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/claim?tab=login"
+                className="inline-flex h-10 cursor-pointer items-center border border-rc-till-edge px-3 font-rc text-xs font-bold uppercase text-rc-key hover:text-rc-go"
+              >
+                LOG IN
+              </Link>
+              <button
+                type="button"
+                onClick={onClaim}
+                className="h-10 cursor-pointer bg-rc-go px-3.5 font-rc text-xs font-extrabold uppercase text-rc-ink hover:bg-white"
+              >
+                CLAIM TAB
+              </button>
+            </div>
+          )
         }
       />
 
@@ -220,14 +237,15 @@ export function ReceiptHome(props: HomeScreenProps) {
           <div className="space-y-6 lg:col-span-6 lg:sticky lg:top-24">
             <div className="border-4 border-rc-ink bg-rc-paper p-6 shadow-[10px_10px_0_var(--color-rc-shade)]">
               <p className="text-xs font-bold uppercase text-rc-faint">
-                2026 → 2027 · ZERO SIGN-IN REQUIRED
+                HONEST NOTES & MIXTAPES · LOGIN OR QUICK OPEN
               </p>
               <h1 className="mt-2 font-rc-tall text-7xl uppercase leading-[0.86] sm:text-8xl">
-                NO REFUNDS ON 2026
+                NO REFUNDS, NO STORIES
               </h1>
               <p className="mt-3 text-sm font-medium leading-relaxed">
-                Share one personal link. Friends ring up 2026 memories, anonymous clues, 2027
-                wishes, and playable Spotify playlists. You keep the receipt.
+                Share one personal link. Friends ring up sweet memories, secret clues, good
+                wishes, and playable Spotify playlists. Talk am with full chest or hide face — you
+                keep the receipt.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <button
@@ -272,7 +290,7 @@ export function ReceiptHome(props: HomeScreenProps) {
           <div className="lg:col-span-6">
             <div className="bg-rc-paper shadow-[10px_10px_0_var(--color-rc-shade)]">
               <div className="px-5 pb-4 pt-6">
-                <h2 className="font-rc-tall text-7xl uppercase leading-none">2026, ITEMISED</h2>
+                <h2 className="font-rc-tall text-7xl uppercase leading-none">EVERYTHING, ITEMISED</h2>
                 <p className="mt-2 text-xs font-bold uppercase text-rc-faint">
                   TAP ANY LINE ITEM BELOW TO UNROLL IT
                 </p>
@@ -299,7 +317,7 @@ export function ReceiptHome(props: HomeScreenProps) {
                   <dd>NON-REFUNDABLE</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt>2027 WISHES × {messages.filter((m) => m.kind !== 'memory').length}</dt>
+                  <dt>GOOD WISHES × {messages.filter((m) => m.kind !== 'memory').length}</dt>
                   <dd>ON ORDER</dd>
                 </div>
                 <div className="flex justify-between">
@@ -342,7 +360,7 @@ export function ReceiptHome(props: HomeScreenProps) {
               <div className="px-5 pb-6 pt-5">
                 <Barcode />
                 <p className="mt-2 text-center text-[11px] font-bold uppercase text-rc-faint">
-                  RETAIN FOR YOUR RECORDS · 2026 CANNOT BE EXCHANGED
+                  RETAIN FOR YOUR RECORDS · NO REFUNDS OR EXCHANGES
                 </p>
               </div>
             </div>
@@ -366,32 +384,7 @@ export function ReceiptHome(props: HomeScreenProps) {
 }
 
 export function ReceiptClaim(props: ClaimScreenProps) {
-  const {
-    handle,
-    onChangeHandle,
-    displayName,
-    onChangeDisplayName,
-    email,
-    onChangeEmail,
-    checkStatus,
-    isDemoHandle,
-    suggestions,
-    submitting,
-    error,
-    claimed,
-    onSubmitClaim,
-    onOpenDemoInbox,
-    onContinueToInbox,
-    onCopyRecovery,
-    copiedRecovery,
-    onBackHome,
-    phase,
-    sound,
-    onToggleSound,
-    worlds,
-    onSwitch,
-    onPreloadWorld,
-  } = props
+  const { checkStatus, claimed, authTab, onBackHome, phase, sound, onToggleSound } = props
 
   return (
     <div className="relative min-h-dvh font-rc text-rc-ink">
@@ -406,153 +399,20 @@ export function ReceiptClaim(props: ClaimScreenProps) {
       <main className="relative z-10 mx-auto max-w-2xl px-4 py-10">
         <div className="bg-rc-paper p-6 shadow-[12px_12px_0_var(--color-rc-shade)] sm:p-8">
           <h1 className="font-rc-tall text-7xl uppercase leading-none">
-            {claimed ? 'TAB PRINTED' : 'OPEN A NEW 2026 TAB'}
+            {claimed
+              ? 'TAB PRINTED'
+              : authTab === 'login'
+                ? 'LOG IN TO YOUR TAB'
+                : 'OPEN YOUR TAB'}
           </h1>
           <p className="mt-2 border-b-2 border-dashed border-rc-ink pb-4 text-xs font-bold uppercase text-rc-faint">
-            NO ACCOUNT · NO PASSWORD · PRIVATE RECOVERY SLIP ISSUED
+            SAVE WITH PASSWORD (ANY DEVICE) OR QUICK USERNAME (THIS BROWSER)
           </p>
 
-          {claimed ? (
-            <div className="mt-5 space-y-5">
-              <div className="border-2 border-rc-ink bg-rc-go p-4">
-                <p className="text-xs font-bold uppercase">PUBLIC CUSTOMER TAB:</p>
-                <p className="mt-1 text-lg font-extrabold">
-                  {publicLinkDisplay(claimed.space.handle)}
-                </p>
-              </div>
+          <div className="mt-5">
+            <ClaimAndLoginCard {...props} />
+          </div>
 
-              <div className="border-2 border-dashed border-rc-ink p-4">
-                <div className="flex items-center gap-2 font-bold uppercase">
-                  <KeyRound className="size-4" />
-                  <span className="text-xs">OWNER RECOVERY KEY (KEEP THIS RECEIPT!)</span>
-                </div>
-                <p className="mt-1.5 text-xs text-rc-faint">
-                  Use this private link to open your cash register on any other device.
-                </p>
-                <p className="mt-2 truncate bg-rc-key px-3 py-2 text-[11px] font-bold">
-                  {typeof window !== 'undefined'
-                    ? `${window.location.origin}${claimed.recoveryPath}`
-                    : claimed.recoveryPath}
-                </p>
-                <button
-                  type="button"
-                  onClick={onCopyRecovery}
-                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 border-2 border-rc-ink px-4 py-2 text-xs font-bold uppercase hover:bg-rc-ink hover:text-rc-paper"
-                >
-                  {copiedRecovery ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                  {copiedRecovery ? 'COPIED SLIP' : 'COPY RECOVERY LINK'}
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={onContinueToInbox}
-                className={`w-full ${TILL_GREEN_BTN}`}
-              >
-                <span className="text-xl font-extrabold">OPEN {claimed.space.displayName}’S TAB</span>
-                <span className="text-xs font-bold">ENTER →</span>
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (checkStatus === 'free' && !submitting) onSubmitClaim()
-              }}
-              className="mt-5 space-y-5"
-            >
-              <div>
-                <label className="text-xs font-bold uppercase">1. ACCOUNT HANDLE</label>
-                <div className="mt-1.5 flex h-13 items-center border-2 border-rc-ink px-3 text-base font-bold">
-                  <span className="text-rc-faint">trove/</span>
-                  <input
-                    value={handle}
-                    onChange={(e) => onChangeHandle(e.target.value)}
-                    placeholder="gerald"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    className="h-full min-w-0 flex-1 bg-transparent outline-none"
-                  />
-                </div>
-                <p className="mt-1.5 text-xs font-bold uppercase">
-                  {checkStatus === 'free' && 'IN STOCK — YOURS FOR 0.00'}
-                  {checkStatus === 'taken' && 'SOLD OUT — TRY ONE BELOW'}
-                  {checkStatus === 'short' && 'MINIMUM 3 CHARACTERS'}
-                  {checkStatus === 'checking' && 'CHECKING BACK ROOM…'}
-                </p>
-
-                {isDemoHandle && (
-                  <button
-                    type="button"
-                    onClick={onOpenDemoInbox}
-                    className="mt-2 w-full cursor-pointer border-2 border-rc-ink bg-rc-go px-3 py-2 text-xs font-extrabold uppercase"
-                  >
-                    OPEN DEMO REGISTER FOR {handle.toUpperCase()} →
-                  </button>
-                )}
-
-                {suggestions.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {suggestions.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => onChangeHandle(s)}
-                        className="cursor-pointer border-2 border-rc-ink px-3 py-1 text-xs font-bold uppercase hover:bg-rc-ink hover:text-rc-paper"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-xs font-bold uppercase">2. NAME ON RECEIPT</label>
-                  <input
-                    value={displayName}
-                    onChange={(e) => onChangeDisplayName(e.target.value)}
-                    placeholder="Gerald"
-                    className="mt-1 h-11 w-full border-2 border-rc-ink bg-transparent px-3 text-sm font-bold outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold uppercase">OPTIONAL BACKUP EMAIL</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => onChangeEmail(e.target.value)}
-                    placeholder="optional@receipt.to"
-                    className="mt-1 h-11 w-full border-2 border-rc-ink bg-transparent px-3 text-sm outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-2 block text-xs font-bold uppercase">3. REGISTER MODE</span>
-                <ModeKeys
-                  worlds={worlds}
-                  active="receipt"
-                  onSwitch={onSwitch}
-                  onPreloadWorld={onPreloadWorld}
-                />
-              </div>
-
-              {error && <p className="bg-rc-counter p-2 text-xs font-bold uppercase">{error}</p>}
-
-              <button
-                type="submit"
-                disabled={checkStatus !== 'free' || submitting}
-                className={`w-full ${TILL_GREEN_BTN}`}
-              >
-                <span className="text-lg font-extrabold">
-                  {submitting ? 'PRINTING…' : 'RING IT UP (NO SIGN-IN)'}
-                </span>
-                <span className="text-xs font-bold">TOTAL 0.00</span>
-              </button>
-            </form>
-          )}
           <div className="mt-6">
             <Barcode />
           </div>
@@ -637,13 +497,13 @@ export function ReceiptLink(props: VisitorLinkScreenProps) {
               </p>
               <h1 className="mt-1 font-rc-tall text-7xl uppercase leading-none sm:text-8xl">
                 {linkMode === 'mixtape'
-                  ? `${space.displayName.toUpperCase()}’S 2027 MIXTAPE`
-                  : `${space.displayName.toUpperCase()}’S 2026 TAB`}
+                  ? `${space.displayName.toUpperCase()}’S MIXTAPE`
+                  : `${space.displayName.toUpperCase()}’S TAB`}
               </h1>
               <p className="mt-2 text-xs font-bold uppercase text-rc-faint">
                 {linkMode === 'mixtape'
                   ? `${space.activity.playlists} SPOTIFY RECORDS QUEUED SO FAR`
-                  : `OPEN UNTIL 2027 · ${space.activity.total} ITEMS ON FILE · CONTENTS WITHHELD`}
+                  : `TAB IS OPEN · ${space.activity.total} ITEMS ON FILE · CONTENTS WITHHELD`}
               </p>
             </div>
             <div aria-hidden="true" className="space-y-2 lg:col-span-5">
@@ -736,7 +596,7 @@ export function ReceiptSent(props: SentScreenProps) {
 
           <div className="mt-6 space-y-2.5">
             <button type="button" onClick={onClaimOwn} className={`w-full ${TILL_GREEN_BTN}`}>
-              <span className="text-lg font-extrabold">OPEN YOUR OWN 2026 TAB</span>
+              <span className="text-lg font-extrabold">OPEN YOUR OWN TAB</span>
               <span className="text-xs font-bold">FREE →</span>
             </button>
             <div className="grid grid-cols-2 gap-2.5">
@@ -886,7 +746,7 @@ export function ReceiptInbox(props: InboxScreenProps) {
           <div className="bg-rc-paper shadow-[12px_12px_0_var(--color-rc-shade)]">
             <div className="px-5 pb-4 pt-6">
               <h1 className="font-rc-tall text-7xl uppercase leading-none sm:text-8xl">
-                {space.displayName.toUpperCase()}’S 2026 TAB
+                {space.displayName.toUpperCase()}’S TAB
               </h1>
             </div>
 
@@ -995,7 +855,7 @@ export function ReceiptInbox(props: InboxScreenProps) {
                     {starred.map((m) => (
                       <div key={m.id} className="mt-3 border-b border-dotted border-rc-faint pb-2">
                         <p className="text-xs font-bold uppercase">
-                          {getSenderLabel(m, 'NAME WITHHELD', true)}
+                          {getSenderLabel(m, 'NO NAME (GHOST)', true)}
                         </p>
                         <p className="mt-1 text-sm">“{m.body}”</p>
                       </div>
@@ -1026,6 +886,7 @@ export function ReceiptInbox(props: InboxScreenProps) {
         onSeedSample={onSeedSample}
         onViewVisitorPage={onViewVisitorPage}
         onSwitchLink={onSwitchLink}
+        onLogout={props.onLogout}
       />
 
       <ReportDialog

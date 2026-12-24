@@ -38,6 +38,7 @@ export interface SpacePublic {
 export interface SpaceOwner extends SpacePublic {
   email?: string
   hasEmail: boolean
+  hasPassword?: boolean
 }
 
 export interface HandleCheckResult {
@@ -202,10 +203,16 @@ export interface HomeScreenProps extends StageProps {
 }
 
 export interface ClaimScreenProps extends StageProps {
+  authTab: 'create' | 'login'
+  onChangeAuthTab: (tab: 'create' | 'login') => void
+  claimMode: 'password' | 'quick'
+  onChangeClaimMode: (mode: 'password' | 'quick') => void
   handle: string
   onChangeHandle: (v: string) => void
   displayName: string
   onChangeDisplayName: (v: string) => void
+  password: string
+  onChangePassword: (v: string) => void
   email: string
   onChangeEmail: (v: string) => void
   checkStatus: 'empty' | 'short' | 'checking' | 'free' | 'taken' | 'reserved'
@@ -215,6 +222,7 @@ export interface ClaimScreenProps extends StageProps {
   error: string | null
   claimed: ClaimResult | null
   onSubmitClaim: () => void
+  onSubmitLogin: () => void
   onOpenDemoInbox: () => void
   onContinueToInbox: () => void
   onCopyRecovery: () => void
@@ -284,7 +292,13 @@ export interface InboxScreenProps extends StageProps {
   onShareMixtapeInvite: () => void
   onShareSummaryCard: () => void
   onOpenShareChooser?: () => void
-  onUpdateSettings: (patch: { displayName?: string; signedOnly?: boolean; email?: string }) => void
+  onUpdateSettings: (patch: {
+    displayName?: string
+    signedOnly?: boolean
+    email?: string
+    password?: string
+  }) => void
+  onLogout?: () => void
   onSeedSample: () => void
   onViewVisitorPage: (kind: 'message' | 'mixtape') => void
   onSwitchLink: () => void

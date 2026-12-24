@@ -12,6 +12,7 @@ import {
   getSpacePublic,
   HttpError,
   likePlaylist,
+  loginWithPassword,
   patchMessage,
   reportMessage,
   reportPlaylist,
@@ -137,9 +138,9 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
       }
       const origin = requestOrigin(req)
       sendJson(res, 200, {
-        title: `Leave a 2027 wish or playlist for ${sp.displayName} — Trove`,
-        description: `Send an anonymous note, playful clue, memory, or Spotify playlist to ${sp.displayName}.`,
-        image: `${origin}/og/${sp.handle}.png?v=3&theme=${sp.theme}`,
+        title: `Leave an honest note or playlist for ${sp.displayName} — Trove`,
+        description: `Talk am with full chest, drop a small clue, hide face, or recommend a Spotify playlist for ${sp.displayName}.`,
+        image: `${origin}/og/${sp.handle}.png?v=4&theme=${sp.theme}`,
         url: `${origin}/${sp.handle}`,
         card: 'summary_large_image',
       })
@@ -159,9 +160,25 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         handle: typeof body.handle === 'string' ? body.handle : '',
         displayName: typeof body.displayName === 'string' ? body.displayName : undefined,
         theme: typeof body.theme === 'string' ? body.theme : undefined,
+        password: typeof body.password === 'string' ? body.password : undefined,
         email: typeof body.email === 'string' ? body.email : undefined,
       })
       sendJson(res, 201, created)
+      return
+    }
+
+    // POST /api/v1/auth/login
+    if (method === 'POST' && segs.length === 2 && segs[0] === 'auth' && segs[1] === 'login') {
+      if (!allowRate(`login:${ip}`, 10, 5 * 60_000)) {
+        sendJson(res, 429, { error: 'Too many login attempts — wait a minute and try again.' })
+        return
+      }
+      const body = await readJsonBody(req)
+      const loggedIn = await loginWithPassword(
+        typeof body.handle === 'string' ? body.handle : '',
+        typeof body.password === 'string' ? body.password : ''
+      )
+      sendJson(res, 200, loggedIn)
       return
     }
 
@@ -188,6 +205,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
           theme: typeof body.theme === 'string' ? body.theme : undefined,
           signedOnly: typeof body.signedOnly === 'boolean' ? body.signedOnly : undefined,
           email: typeof body.email === 'string' ? body.email : undefined,
+          password: typeof body.password === 'string' ? body.password : undefined,
         })
         sendJson(res, 200, updated)
         return

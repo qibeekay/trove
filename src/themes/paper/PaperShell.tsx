@@ -244,7 +244,7 @@ export function PaperRevealModal({
           )}
 
           <p className="mt-4 text-sm font-bold">
-            — {getSenderLabel(message, 'Anonymous', !isOwner)}
+            — {getSenderLabel(message, 'Somebody wey hide face', !isOwner)}
           </p>
         </div>
 

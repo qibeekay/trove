@@ -19,8 +19,10 @@ export interface TroveApi {
     handle: string
     displayName?: string
     theme: WorldId
+    password?: string
     email?: string
   }): Promise<ClaimResult>
+  loginWithPassword(params: { handle: string; password: string }): Promise<ClaimResult>
   getSpacePublic(handle: string): Promise<SpacePublic>
   verifyOwner(
     handle: string,
@@ -30,7 +32,13 @@ export interface TroveApi {
   updateSpace(
     handle: string,
     ownerKey: string,
-    patch: { displayName?: string; theme?: WorldId; signedOnly?: boolean; email?: string }
+    patch: {
+      displayName?: string
+      theme?: WorldId
+      signedOnly?: boolean
+      email?: string
+      password?: string
+    }
   ): Promise<SpaceOwner>
   seedSample(handle: string, ownerKey: string): Promise<InboxData>
 
@@ -95,6 +103,8 @@ const httpApi: TroveApi = {
   checkHandle: (h) => requestJson(`/handles/${encodeURIComponent(h)}/check`),
   claimSpace: (params) =>
     requestJson('/spaces', { method: 'POST', body: JSON.stringify(params) }),
+  loginWithPassword: (params) =>
+    requestJson('/auth/login', { method: 'POST', body: JSON.stringify(params) }),
   getSpacePublic: (h) => requestJson(`/spaces/${encodeURIComponent(h)}`),
   verifyOwner: (h, ownerKey) =>
     requestJson(
@@ -198,6 +208,7 @@ function withMockFallback<K extends keyof TroveApi>(method: K): TroveApi[K] {
 export const troveApi: TroveApi = {
   checkHandle: withMockFallback('checkHandle'),
   claimSpace: withMockFallback('claimSpace'),
+  loginWithPassword: withMockFallback('loginWithPassword'),
   getSpacePublic: withMockFallback('getSpacePublic'),
   verifyOwner: withMockFallback('verifyOwner'),
   accessDemo: withMockFallback('accessDemo'),

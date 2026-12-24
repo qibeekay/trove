@@ -24,7 +24,7 @@ export default function NotFoundPage({ unclaimedHandle }: { unclaimedHandle?: st
         </h1>
         <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--t-ink-muted)' }}>
           {unclaimedHandle
-            ? 'Want it for your own 2026 → 2027 wishes and Spotify playlists? You can claim it in ten seconds without signing in.'
+            ? 'Nobody don collect this handle yet! Claim it in ten seconds for your own notes, clues, and Spotify mixtape.'
             : 'Head back to Trove to explore the 4 ritual worlds or claim your own link.'}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
