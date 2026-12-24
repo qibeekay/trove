@@ -865,6 +865,15 @@ function drawPeeledStickyCard(
     )
   } else {
     // Invite Message Card (Exact Image 2 Typography & Proportions)
+    const headline =
+      payload.kind === 'invite-message' || payload.kind === 'invite-mixtape'
+        ? payload.headline
+        : payload.playlist.title
+    const subline =
+      payload.kind === 'invite-message' || payload.kind === 'invite-mixtape'
+        ? payload.subline
+        : payload.playlist.note
+
     ctx.fillStyle = noteColor.muted
     ctx.font = `600 ${isStory ? 26 : 21}px "Plus Jakarta Sans", sans-serif`
     ctx.fillText(
@@ -878,7 +887,7 @@ function drawPeeledStickyCard(
     ctx.font = `700 ${hlSz}px "Bricolage Grotesque", sans-serif`
     const endY = drawWrappedLeft(
       ctx,
-      payload.headline,
+      headline,
       textX,
       topY + (isStory ? 136 : 92),
       textMaxW,
@@ -891,7 +900,7 @@ function drawPeeledStickyCard(
     ctx.font = `500 ${subSz}px "Plus Jakarta Sans", sans-serif`
     drawWrappedLeft(
       ctx,
-      payload.subline,
+      subline,
       textX,
       endY + (isStory ? 52 : 30),
       textMaxW,
