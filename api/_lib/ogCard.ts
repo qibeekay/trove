@@ -419,6 +419,8 @@ export function injectMetaHtml(
   const metaBlock = `
     <title>${eTitle}</title>
     <meta name="description" content="${eDesc}" />
+    <link rel="canonical" href="${eUrl}" />
+    <meta property="og:site_name" content="Trove" />
     <meta property="og:title" content="${eTitle}" />
     <meta property="og:description" content="${eDesc}" />
     <meta property="og:type" content="website" />
@@ -432,6 +434,7 @@ export function injectMetaHtml(
     <meta name="twitter:image" content="${eImg}" />`
 
   let cleaned = baseHtml.replace(/<title>[\s\S]*?<\/title>/i, '')
+  cleaned = cleaned.replace(/<link\s+rel="canonical"[^>]*>/gi, '')
   cleaned = cleaned.replace(/<meta\s+(?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>/gi, '')
   return cleaned.replace('</head>', `${metaBlock}\n  </head>`)
 }

@@ -1,16 +1,46 @@
 package main
 
 import (
+	"bufio"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"trove-server/internal/api"
 	"trove-server/internal/store"
 )
 
+func loadDotEnv(candidates ...string) {
+	for _, p := range candidates {
+		f, err := os.Open(p)
+		if err != nil {
+			continue
+		}
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			line := strings.TrimSpace(sc.Text())
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			idx := strings.IndexByte(line, '=')
+			if idx <= 0 {
+				continue
+			}
+			key := strings.TrimSpace(line[:idx])
+			val := strings.Trim(strings.TrimSpace(line[idx+1:]), `"'`)
+			if key != "" && os.Getenv(key) == "" {
+				_ = os.Setenv(key, val)
+			}
+		}
+		_ = f.Close()
+	}
+}
+
 func main() {
+	loadDotEnv(".env", filepath.Join("..", ".env"))
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"

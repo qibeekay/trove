@@ -1,8 +1,36 @@
 import crypto from 'node:crypto'
+import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createClient } from '@libsql/client/web'
 import type { Client, InValue } from '@libsql/client/web'
+
+let dotEnvLoaded = false
+function ensureDotEnvLoaded() {
+  if (dotEnvLoaded) return
+  dotEnvLoaded = true
+  try {
+    const envPath = path.join(process.cwd(), '.env')
+    if (!fs.existsSync(envPath)) return
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/)
+    for (const raw of lines) {
+      const line = raw.trim()
+      if (!line || line.startsWith('#')) continue
+      const eq = line.indexOf('=')
+      if (eq <= 0) continue
+      const key = line.slice(0, eq).trim()
+      const val = line
+        .slice(eq + 1)
+        .trim()
+        .replace(/^['"]|['"]$/g, '')
+      if (key && process.env[key] === undefined) {
+        process.env[key] = val
+      }
+    }
+  } catch {
+    // Ignore .env read errors in serverless read-only environments
+  }
+}
 
 export type ThemeId = 'lanterns' | 'receipt' | 'paper' | 'mixtape'
 
@@ -1270,5 +1298,221 @@ export async function seedSampleForOwner(rawHandle: string) {
   })
   if (Number(res.rows[0]?.cnt ?? 0) === 0) {
     await insertSeedItems(db, h, Date.now())
+  }
+}
+
+export function verifyAdminSecret(providedToken: string): void {
+  ensureDotEnvLoaded()
+  const expected = (process.env.ADMIN_SECRET || '').trim()
+  if (!expected) {
+    throw new HttpError(
+      503,
+      'ADMIN_SECRET is not configured yet. Add ADMIN_SECRET in Vercel → Settings → Environment Variables (or your local .env file) and redeploy.'
+    )
+  }
+  const token = (providedToken || '').trim()
+  if (!token) {
+    throw new HttpError(401, 'Admin secret required')
+  }
+  const a = Buffer.from(token, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    throw new HttpError(401, 'Invalid admin secret')
+  }
+}
+
+export async function getAdminStats() {
+  const db = await getDb()
+  const now = Date.now()
+  const dayAgo = now - 24 * 3_600_000
+  const weekAgo = now - 7 * 24 * 3_600_000
+
+  const utcDay = (ts: number) => new Date(ts).toISOString().slice(0, 10)
+  const baseDate = new Date()
+  baseDate.setUTCHours(0, 0, 0, 0)
+
+  const daily: { date: string; users: number; notes: number; playlists: number }[] = []
+  const dailyMap = new Map<string, { date: string; users: number; notes: number; playlists: number }>()
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(baseDate.getTime() - i * 86_400_000).toISOString().slice(0, 10)
+    const pt = { date: d, users: 0, notes: 0, playlists: 0 }
+    daily.push(pt)
+    dailyMap.set(d, pt)
+  }
+
+  const [spRes, msgRes, plRes] = await Promise.all([
+    db.execute({
+      sql: `SELECT handle, display_name, theme, password_hash, is_demo, created_at FROM spaces ORDER BY created_at DESC`,
+      args: [],
+    }),
+    db.execute({
+      sql: `SELECT id, handle, kind, sender_mode, opened, clue_revealed, reported, created_at FROM messages`,
+      args: [],
+    }),
+    db.execute({
+      sql: `SELECT id, handle, likes, reported, created_at FROM playlists`,
+      args: [],
+    }),
+  ])
+
+  const users = {
+    totalReal: 0,
+    demoCount: 0,
+    last24h: 0,
+    last7d: 0,
+    withPassword: 0,
+    quickOnly: 0,
+  }
+  const themes: Record<ThemeId, number> = {
+    lanterns: 0,
+    receipt: 0,
+    paper: 0,
+    mixtape: 0,
+  }
+
+  const demoSet = new Set<string>()
+  const realSpaces: {
+    handle: string
+    displayName: string
+    theme: ThemeId
+    hasPassword: boolean
+    createdAt: number
+  }[] = []
+
+  for (const r of spRes.rows) {
+    const handle = String(r.handle)
+    const isDemo = Number(r.is_demo) === 1
+    if (isDemo) {
+      users.demoCount++
+      demoSet.add(handle)
+      continue
+    }
+    const createdAt = Number(r.created_at)
+    const hasPass = String(r.password_hash || '').length > 0
+    const rawTheme = String(r.theme || 'lanterns')
+    const theme: ThemeId = validTheme(rawTheme) ? rawTheme : 'lanterns'
+
+    users.totalReal++
+    if (createdAt >= dayAgo) users.last24h++
+    if (createdAt >= weekAgo) users.last7d++
+    if (hasPass) users.withPassword++
+    else users.quickOnly++
+    themes[theme]++
+
+    const pt = dailyMap.get(utcDay(createdAt))
+    if (pt) pt.users++
+
+    realSpaces.push({
+      handle,
+      displayName: String(r.display_name || handle),
+      theme,
+      hasPassword: hasPass,
+      createdAt,
+    })
+  }
+
+  const notes = {
+    totalReal: 0,
+    includingDemos: 0,
+    last24h: 0,
+    last7d: 0,
+    openedReal: 0,
+    cluesRevealedReal: 0,
+    reportedTotal: 0,
+    byKind: { wish: 0, memory: 0, note: 0 },
+    bySenderMode: { anonymous: 0, clue: 0, signed: 0 },
+  }
+  const noteCounts = new Map<string, number>()
+  const unopenedCounts = new Map<string, number>()
+
+  for (const r of msgRes.rows) {
+    if (Number(r.reported) === 1) {
+      notes.reportedTotal++
+      continue
+    }
+    notes.includingDemos++
+    const id = String(r.id)
+    const handle = String(r.handle)
+    if (demoSet.has(handle) || id.startsWith('seed_')) continue
+
+    const createdAt = Number(r.created_at)
+    notes.totalReal++
+    noteCounts.set(handle, (noteCounts.get(handle) || 0) + 1)
+    if (Number(r.opened) === 1) notes.openedReal++
+    else unopenedCounts.set(handle, (unopenedCounts.get(handle) || 0) + 1)
+
+    if (Number(r.clue_revealed) === 1) notes.cluesRevealedReal++
+    if (createdAt >= dayAgo) notes.last24h++
+    if (createdAt >= weekAgo) notes.last7d++
+
+    const kind = String(r.kind)
+    if (kind === 'memory') notes.byKind.memory++
+    else if (kind === 'note') notes.byKind.note++
+    else notes.byKind.wish++
+
+    const mode = String(r.sender_mode)
+    if (mode === 'signed') notes.bySenderMode.signed++
+    else if (mode === 'clue') notes.bySenderMode.clue++
+    else notes.bySenderMode.anonymous++
+
+    const pt = dailyMap.get(utcDay(createdAt))
+    if (pt) pt.notes++
+  }
+
+  const playlists = {
+    totalReal: 0,
+    includingDemos: 0,
+    last24h: 0,
+    last7d: 0,
+    totalLikesReal: 0,
+  }
+  const plCounts = new Map<string, number>()
+
+  for (const r of plRes.rows) {
+    if (Number(r.reported) === 1) continue
+    playlists.includingDemos++
+    const id = String(r.id)
+    const handle = String(r.handle)
+    if (demoSet.has(handle) || id.startsWith('seed_')) continue
+
+    const createdAt = Number(r.created_at)
+    playlists.totalReal++
+    playlists.totalLikesReal += Number(r.likes || 0)
+    plCounts.set(handle, (plCounts.get(handle) || 0) + 1)
+    if (createdAt >= dayAgo) playlists.last24h++
+    if (createdAt >= weekAgo) playlists.last7d++
+
+    const pt = dailyMap.get(utcDay(createdAt))
+    if (pt) pt.playlists++
+  }
+
+  const recentSpaces = realSpaces.slice(0, 25).map((sp) => ({
+    ...sp,
+    notesCount: noteCounts.get(sp.handle) || 0,
+    unopenedCount: unopenedCounts.get(sp.handle) || 0,
+    playlistsCount: plCounts.get(sp.handle) || 0,
+  }))
+
+  return {
+    generatedAt: now,
+    users,
+    notes,
+    playlists,
+    themes,
+    daily,
+    recentSpaces,
+  }
+}
+
+export async function listSitemapHandles(limit = 100): Promise<string[]> {
+  try {
+    const db = await getDb()
+    const res = await db.execute({
+      sql: `SELECT handle FROM spaces ORDER BY is_demo DESC, created_at DESC LIMIT ?`,
+      args: [limit],
+    })
+    return res.rows.map((r) => String(r.handle)).filter(Boolean)
+  } catch {
+    return ['mara', 'gerald', 'amara', 'devon']
   }
 }

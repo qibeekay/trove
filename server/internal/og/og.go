@@ -731,6 +731,8 @@ func InjectMetaHTML(baseHTML string, space *model.SpacePublic, origin string, li
 	metaBlock := fmt.Sprintf(`
     <title>%s</title>
     <meta name="description" content="%s" />
+    <link rel="canonical" href="%s" />
+    <meta property="og:site_name" content="Trove" />
     <meta property="og:title" content="%s" />
     <meta property="og:description" content="%s" />
     <meta property="og:type" content="website" />
@@ -742,13 +744,15 @@ func InjectMetaHTML(baseHTML string, space *model.SpacePublic, origin string, li
     <meta name="twitter:title" content="%s" />
     <meta name="twitter:description" content="%s" />
     <meta name="twitter:image" content="%s" />`,
-		eTitle, eDesc, eTitle, eDesc, eURL, eImg, eTitle, eDesc, eImg,
+		eTitle, eDesc, eURL, eTitle, eDesc, eURL, eImg, eTitle, eDesc, eImg,
 	)
 
 	cleaned := baseHTML
 	if start := strings.Index(cleaned, "<title>"); start != -1 {
-		if end := strings.Index(cleaned, `<link rel="preconnect"`); end != -1 && end > start {
+		if end := strings.Index(cleaned, `<script type="application/ld+json">`); end != -1 && end > start {
 			cleaned = cleaned[:start] + cleaned[end:]
+		} else if end2 := strings.Index(cleaned, `<link rel="preconnect"`); end2 != -1 && end2 > start {
+			cleaned = cleaned[:start] + cleaned[end2:]
 		}
 	}
 	return strings.Replace(cleaned, "</head>", metaBlock+"\n  </head>", 1)

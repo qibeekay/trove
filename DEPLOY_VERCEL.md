@@ -26,13 +26,20 @@ Trove is configured to deploy for **$0/month** using **Vercel Hobby** (frontend 
 4. Expand **Environment Variables** and add:
    - `TURSO_DATABASE_URL` = `libsql://...`
    - `TURSO_AUTH_TOKEN` = `eyJ...`
+   - `ADMIN_SECRET` = any private passcode only you know (unlocks `https://trovepal.vercel.app/admin`)
+   - `PUBLIC_SITE_URL` = `https://trovepal.vercel.app`
 5. Click **Deploy**.
 
 ---
 
-## Step 3: Verify Your Live Deployment
+## Step 3: Verify Your Live Deployment & Private Admin UI
 
-Once Vercel finishes deploying (e.g. `https://your-trove.vercel.app`):
+Once Vercel finishes deploying (`https://trovepal.vercel.app`):
+- **Private Owner Admin UI**: `https://trovepal.vercel.app/admin` → enter your `ADMIN_SECRET` to view live real user counts, notes created, 14-day growth, and export social traction cards + captions for LinkedIn, Instagram, TikTok, and Facebook.
+- **SEO & AEO Endpoints**:
+  - `https://trovepal.vercel.app/sitemap.xml` (Dynamic Google/Bing XML Sitemap)
+  - `https://trovepal.vercel.app/robots.txt` (Search + AI crawler rules)
+  - `https://trovepal.vercel.app/llms.txt` & `/llms-full.txt` (ChatGPT, Perplexity, Claude & Gemini AEO reference)
 - **Health check**: `https://your-trove.vercel.app/api/v1/health` → `{"ok":true,"service":"trove-vercel","tursoConfigured":true}`
 - **Message link & distinct social card**: Paste `https://your-trove.vercel.app/mara` on WhatsApp Status or X → renders the **3D Peeled Sticky-Note** Open Graph card (`/og/mara.png`).
 - **Mixtape link & distinct social card**: Paste `https://your-trove.vercel.app/mara/mixtape` on WhatsApp Status or X → renders the **Record Mix Polaroid + Metallic Vinyl** Open Graph card (`/og/mara/mixtape.png`).

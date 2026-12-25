@@ -111,6 +111,65 @@ export interface SpotifyMeta {
   thumbnailUrl?: string
 }
 
+export interface AdminDailyPoint {
+  date: string
+  users: number
+  notes: number
+  playlists: number
+}
+
+export interface AdminSpaceSummary {
+  handle: string
+  displayName: string
+  theme: WorldId
+  hasPassword: boolean
+  notesCount: number
+  unopenedCount: number
+  playlistsCount: number
+  createdAt: number
+}
+
+export interface AdminStatsData {
+  generatedAt: number
+  users: {
+    totalReal: number
+    demoCount: number
+    last24h: number
+    last7d: number
+    withPassword: number
+    quickOnly: number
+  }
+  notes: {
+    totalReal: number
+    includingDemos: number
+    last24h: number
+    last7d: number
+    openedReal: number
+    cluesRevealedReal: number
+    reportedTotal: number
+    byKind: {
+      wish: number
+      memory: number
+      note: number
+    }
+    bySenderMode: {
+      anonymous: number
+      clue: number
+      signed: number
+    }
+  }
+  playlists: {
+    totalReal: number
+    includingDemos: number
+    last24h: number
+    last7d: number
+    totalLikesReal: number
+  }
+  themes: Record<WorldId, number>
+  daily: AdminDailyPoint[]
+  recentSpaces: AdminSpaceSummary[]
+}
+
 export interface MessageDraft {
   kind: MessageKind
   body: string

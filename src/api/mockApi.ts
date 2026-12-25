@@ -366,5 +366,66 @@ export function createMockTroveApi(): TroveApi {
       if (!parsed) throw new Error('Unrecognized Spotify URL')
       return parsed
     },
+
+    async getAdminStats(): Promise<import('../types/trove').AdminStatsData> {
+      const all = [...spaces.values()]
+      const real = all.filter((s) => !s.isDemo)
+      const realMsgs = real.flatMap((s) => s.messages)
+      const realPls = real.flatMap((s) => s.playlists)
+      return {
+        generatedAt: Date.now(),
+        users: {
+          totalReal: real.length,
+          demoCount: all.length - real.length,
+          last24h: real.length,
+          last7d: real.length,
+          withPassword: real.filter((s) => Boolean(s.password)).length,
+          quickOnly: real.filter((s) => !s.password).length,
+        },
+        notes: {
+          totalReal: realMsgs.length,
+          includingDemos: all.reduce((n, s) => n + s.messages.length, 0),
+          last24h: realMsgs.length,
+          last7d: realMsgs.length,
+          openedReal: realMsgs.filter((m) => m.opened).length,
+          cluesRevealedReal: realMsgs.filter((m) => m.clueRevealed).length,
+          reportedTotal: 0,
+          byKind: {
+            wish: realMsgs.filter((m) => m.kind === 'wish').length,
+            memory: realMsgs.filter((m) => m.kind === 'memory').length,
+            note: realMsgs.filter((m) => m.kind === 'note').length,
+          },
+          bySenderMode: {
+            anonymous: realMsgs.filter((m) => m.senderMode === 'anonymous').length,
+            clue: realMsgs.filter((m) => m.senderMode === 'clue').length,
+            signed: realMsgs.filter((m) => m.senderMode === 'signed').length,
+          },
+        },
+        playlists: {
+          totalReal: realPls.length,
+          includingDemos: all.reduce((n, s) => n + s.playlists.length, 0),
+          last24h: realPls.length,
+          last7d: realPls.length,
+          totalLikesReal: realPls.reduce((n, p) => n + p.likes, 0),
+        },
+        themes: {
+          lanterns: real.filter((s) => s.theme === 'lanterns').length,
+          receipt: real.filter((s) => s.theme === 'receipt').length,
+          paper: real.filter((s) => s.theme === 'paper').length,
+          mixtape: real.filter((s) => s.theme === 'mixtape').length,
+        },
+        daily: [],
+        recentSpaces: real.slice(0, 25).map((s) => ({
+          handle: s.handle,
+          displayName: s.displayName,
+          theme: s.theme,
+          hasPassword: Boolean(s.password),
+          notesCount: s.messages.length,
+          unopenedCount: s.messages.filter((m) => !m.opened).length,
+          playlistsCount: s.playlists.length,
+          createdAt: s.createdAt,
+        })),
+      }
+    },
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ToastHost } from './components/ToastHost'
@@ -10,6 +10,8 @@ import RecoverPage from './pages/RecoverPage'
 import SentPage from './pages/SentPage'
 import SharePage from './pages/SharePage'
 import VisitorLinkPage from './pages/VisitorLinkPage'
+
+const AdminPage = lazy(() => import('./pages/AdminPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,6 +41,14 @@ export default function App() {
           <Route path="/recover" element={<RecoverPage />} />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/share" element={<SharePage />} />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<div className="min-h-dvh bg-[#091316]" />}>
+                <AdminPage />
+              </Suspense>
+            }
+          />
           <Route path="/story" element={<Navigate to="/share" replace />} />
           <Route path="/:handle" element={<VisitorLinkPage mode="message" />} />
           <Route path="/:handle/send" element={<VisitorLinkPage mode="message" />} />

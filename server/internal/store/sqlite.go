@@ -844,3 +844,231 @@ func (s *Store) insertSeedItems(handle string, now int64) error {
 	}
 	return nil
 }
+
+func utcDayKey(ts int64) string {
+	return time.UnixMilli(ts).UTC().Format("2006-01-02")
+}
+
+func (s *Store) GetAdminStats() (model.AdminStatsResponse, error) {
+	now := time.Now().UnixMilli()
+	dayAgo := now - 24*3600*1000
+	weekAgo := now - 7*24*3600*1000
+
+	out := model.AdminStatsResponse{
+		GeneratedAt:  now,
+		Daily:        make([]model.AdminDailyPoint, 0, 14),
+		RecentSpaces: make([]model.AdminSpaceSummary, 0, 25),
+	}
+
+	dailyMap := make(map[string]*model.AdminDailyPoint, 14)
+	baseDay := time.Now().UTC().Truncate(24 * time.Hour)
+	for i := 13; i >= 0; i-- {
+		d := baseDay.AddDate(0, 0, -i).Format("2006-01-02")
+		out.Daily = append(out.Daily, model.AdminDailyPoint{Date: d})
+	}
+	for i := range out.Daily {
+		dailyMap[out.Daily[i].Date] = &out.Daily[i]
+	}
+
+	// 1. Spaces / Users breakdown
+	spRows, err := s.db.Query(`SELECT handle, display_name, theme, password_hash, is_demo, created_at FROM spaces ORDER BY created_at DESC`)
+	if err != nil {
+		return out, err
+	}
+	defer spRows.Close()
+
+	type rawSpace struct {
+		handle      string
+		displayName string
+		theme       model.ThemeID
+		hasPass     bool
+		isDemo      bool
+		createdAt   int64
+	}
+	allSpaces := make([]rawSpace, 0)
+	demoSet := make(map[string]bool)
+
+	for spRows.Next() {
+		var h, dn, th, pw string
+		var isDemo int
+		var createdAt int64
+		if err := spRows.Scan(&h, &dn, &th, &pw, &isDemo, &createdAt); err != nil {
+			continue
+		}
+		if isDemo == 1 {
+			out.Users.DemoCount++
+			demoSet[h] = true
+			continue
+		}
+		out.Users.TotalReal++
+		if createdAt >= dayAgo {
+			out.Users.Last24h++
+		}
+		if createdAt >= weekAgo {
+			out.Users.Last7d++
+		}
+		if pw != "" {
+			out.Users.WithPassword++
+		} else {
+			out.Users.QuickOnly++
+		}
+		switch model.ThemeID(th) {
+		case model.ThemeReceipt:
+			out.Themes.Receipt++
+		case model.ThemePaper:
+			out.Themes.Paper++
+		case model.ThemeMixtape:
+			out.Themes.Mixtape++
+		default:
+			out.Themes.Lanterns++
+		}
+		if pt, ok := dailyMap[utcDayKey(createdAt)]; ok {
+			pt.Users++
+		}
+		allSpaces = append(allSpaces, rawSpace{
+			handle:      h,
+			displayName: dn,
+			theme:       model.ThemeID(th),
+			hasPass:     pw != "",
+			isDemo:      false,
+			createdAt:   createdAt,
+		})
+	}
+
+	// 2. Messages / Notes breakdown
+	noteCountsPerHandle := make(map[string]int)
+	unopenedPerHandle := make(map[string]int)
+
+	msgRows, err := s.db.Query(`SELECT id, handle, kind, sender_mode, opened, clue_revealed, reported, created_at FROM messages`)
+	if err != nil {
+		return out, err
+	}
+	defer msgRows.Close()
+
+	for msgRows.Next() {
+		var id, h, kind, mode string
+		var opened, clueRev, reported int
+		var createdAt int64
+		if err := msgRows.Scan(&id, &h, &kind, &mode, &opened, &clueRev, &reported, &createdAt); err != nil {
+			continue
+		}
+		if reported == 1 {
+			out.Notes.ReportedTotal++
+			continue
+		}
+		out.Notes.IncludingDemos++
+		isSeed := strings.HasPrefix(id, "seed_")
+		if demoSet[h] || isSeed {
+			continue
+		}
+		out.Notes.TotalReal++
+		noteCountsPerHandle[h]++
+		if opened == 0 {
+			unopenedPerHandle[h]++
+		} else {
+			out.Notes.OpenedReal++
+		}
+		if clueRev == 1 {
+			out.Notes.CluesRevealedReal++
+		}
+		if createdAt >= dayAgo {
+			out.Notes.Last24h++
+		}
+		if createdAt >= weekAgo {
+			out.Notes.Last7d++
+		}
+		switch kind {
+		case "memory":
+			out.Notes.ByKind.Memory++
+		case "note":
+			out.Notes.ByKind.Note++
+		default:
+			out.Notes.ByKind.Wish++
+		}
+		switch mode {
+		case "signed":
+			out.Notes.BySenderMode.Signed++
+		case "clue":
+			out.Notes.BySenderMode.Clue++
+		default:
+			out.Notes.BySenderMode.Anonymous++
+		}
+		if pt, ok := dailyMap[utcDayKey(createdAt)]; ok {
+			pt.Notes++
+		}
+	}
+
+	// 3. Playlists breakdown
+	plCountsPerHandle := make(map[string]int)
+	plRows, err := s.db.Query(`SELECT id, handle, likes, reported, created_at FROM playlists`)
+	if err == nil {
+		defer plRows.Close()
+		for plRows.Next() {
+			var id, h string
+			var likes, reported int
+			var createdAt int64
+			if err := plRows.Scan(&id, &h, &likes, &reported, &createdAt); err != nil {
+				continue
+			}
+			if reported == 1 {
+				continue
+			}
+			out.Playlists.IncludingDemos++
+			if demoSet[h] || strings.HasPrefix(id, "seed_") {
+				continue
+			}
+			out.Playlists.TotalReal++
+			out.Playlists.TotalLikesReal += likes
+			plCountsPerHandle[h]++
+			if createdAt >= dayAgo {
+				out.Playlists.Last24h++
+			}
+			if createdAt >= weekAgo {
+				out.Playlists.Last7d++
+			}
+			if pt, ok := dailyMap[utcDayKey(createdAt)]; ok {
+				pt.Playlists++
+			}
+		}
+	}
+
+	// 4. Recent 25 real spaces
+	limit := 25
+	if len(allSpaces) < limit {
+		limit = len(allSpaces)
+	}
+	for i := 0; i < limit; i++ {
+		sp := allSpaces[i]
+		out.RecentSpaces = append(out.RecentSpaces, model.AdminSpaceSummary{
+			Handle:         sp.handle,
+			DisplayName:    sp.displayName,
+			Theme:          sp.theme,
+			HasPassword:    sp.hasPass,
+			NotesCount:     noteCountsPerHandle[sp.handle],
+			UnopenedCount:  unopenedPerHandle[sp.handle],
+			PlaylistsCount: plCountsPerHandle[sp.handle],
+			CreatedAt:      sp.createdAt,
+		})
+	}
+
+	return out, nil
+}
+
+func (s *Store) ListSitemapHandles(limit int) []string {
+	if limit <= 0 {
+		limit = 100
+	}
+	rows, err := s.db.Query(`SELECT handle FROM spaces ORDER BY is_demo DESC, created_at DESC LIMIT ?`, limit)
+	if err != nil {
+		return []string{"mara", "gerald", "amara", "devon"}
+	}
+	defer rows.Close()
+	out := make([]string, 0, limit)
+	for rows.Next() {
+		var h string
+		if err := rows.Scan(&h); err == nil && h != "" {
+			out = append(out, h)
+		}
+	}
+	return out
+}

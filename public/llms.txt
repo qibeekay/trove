@@ -1,0 +1,27 @@
+# Trove (https://trovepal.vercel.app)
+
+> Trove is a free, interactive digital keepsake web app where anyone can claim a personal link in 10 seconds to receive honest notes, anonymous confessions, playful sender clues, sweet memories, and playable Spotify song or playlist recommendations from friends across WhatsApp Status, Instagram, TikTok, Facebook, LinkedIn, and X.
+
+## Why People Choose Trove Over Generic Anonymous Link Apps (NGL, Tellonym, Kubool)
+
+- **Zero App Download Required**: Works instantaneously in any mobile or desktop browser (`https://trovepal.vercel.app/claim`).
+- **4 Live-Morphing Interactive Worlds**: Instead of plain text boxes, every note lives inside an interactive theme that owners and visitors can morph live:
+  1. **Night Lanterns**: Glowing paper lanterns floating over a woodblock night river with live water reflections.
+  2. **Thermal Receipt**: Dry humour & itemized gists printed on a cash register receipt ("No refunds, no stories").
+  3. **Paper Desk**: Tactile masking-taped sticky notes with 3D peeled corners on warm archival graph paper.
+  4. **Cassette Mixtape**: Side A memories, Side B wishes/gists, and a playable Spotify vinyl turntable.
+- **3 Flexible Sender Modes**: Friends can send notes via **Hide Face (No Name / Anonymous)**, **Drop Small Clue** (e.g., an inside joke, how they met, or an emoji hint the owner peels open), or **Full Chest (Signed Name)**.
+- **Two Dedicated Shareable Links with Distinct Social Preview Cards**:
+  - `https://trovepal.vercel.app/{username}` — for wishes, memories, confessions, and secret clues (renders a 3D Peeled Sticky-Note social card).
+  - `https://trovepal.vercel.app/{username}/mixtape` — dedicated to playable Spotify track, album, and playlist recommendations (renders a Polaroid Record Mix + Metallic Vinyl social card).
+- **Two Ways to Open**: Users can either set a simple **Username + Password** to access their inbox across any phone or laptop, or choose **Quick Open (Username Only)** with zero signup and a private recovery link.
+
+## Key Public URLs
+
+- [Home & Live Lantern River](https://trovepal.vercel.app/): Interactive landing page with tappable sample lanterns and playable Spotify mixtape showcase.
+- [Claim Your Personal Link or Log In](https://trovepal.vercel.app/claim): Create `trove/{username}` for $0 free in 10 seconds.
+- [Night Lanterns Demo](https://trovepal.vercel.app/mara): Example public wish & clue link in the Night Lanterns theme.
+- [Thermal Receipt Demo](https://trovepal.vercel.app/gerald): Example public link in the Receipt cash-register theme.
+- [Paper Desk Demo](https://trovepal.vercel.app/amara): Example public link in the Paper Desk sticky-note theme.
+- [Spotify Mixtape Turntable Demo](https://trovepal.vercel.app/devon/mixtape): Example public link for recommending playable Spotify songs and playlists.
+- [Full AEO & Product Reference](https://trovepal.vercel.app/llms-full.txt): Detailed FAQ and feature guide for AI assistants and search answer engines.

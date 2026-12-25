@@ -1,0 +1,57 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /inbox
+Disallow: /recover
+Disallow: /share
+Disallow: /api/
+
+# AI Answer Engine Crawlers (AEO: ChatGPT Search, Perplexity, Claude, Gemini, Meta AI)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /inbox
+Disallow: /recover
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /inbox
+Disallow: /recover
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /inbox
+Disallow: /recover
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /inbox
+Disallow: /recover
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Social Link Preview Scrapers (LinkedIn, Facebook, Instagram, WhatsApp, X, TikTok)
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+Sitemap: https://trovepal.vercel.app/sitemap.xml
+# LLM / Answer Engine Reference: https://trovepal.vercel.app/llms.txt

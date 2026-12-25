@@ -8,6 +8,7 @@ import {
   createPlaylist,
   deleteMessage,
   deletePlaylist,
+  getAdminStats,
   getInbox,
   getSpacePublic,
   HttpError,
@@ -19,6 +20,7 @@ import {
   resolveSpotifyOEmbed,
   seedSampleForOwner,
   updateSpace,
+  verifyAdminSecret,
   verifyOwner,
 } from './_lib/db.js'
 
@@ -108,6 +110,27 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         service: 'trove-vercel',
         tursoConfigured: Boolean(process.env.TURSO_DATABASE_URL),
       })
+      return
+    }
+
+    // GET /api/v1/admin/stats (Owner-only via ADMIN_SECRET Bearer token)
+    if (method === 'GET' && segs.length === 2 && segs[0] === 'admin' && segs[1] === 'stats') {
+      try {
+        verifyAdminSecret(bearerToken(req))
+      } catch (authErr) {
+        if (
+          authErr instanceof HttpError &&
+          authErr.status === 401 &&
+          !allowRate(`admin:${ip}`, 6, 10 * 60_000)
+        ) {
+          sendJson(res, 429, {
+            error: 'Too many failed admin attempts — wait 10 minutes.',
+          })
+          return
+        }
+        throw authErr
+      }
+      sendJson(res, 200, await getAdminStats())
       return
     }
 

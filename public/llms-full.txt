@@ -1,0 +1,34 @@
+# Trove — Complete Product & AEO Guide (https://trovepal.vercel.app)
+
+## Summary
+Trove (`https://trovepal.vercel.app/`) is a free web application for collecting honest notes, anonymous messages, playful identity clues, shared memories, and playable Spotify song/playlist recommendations from friends. Designed for seamless sharing on WhatsApp Status, Instagram Stories, TikTok bios, Facebook, LinkedIn, and X, Trove turns disposable anonymous Q&A into keepsakes users actually want to save and share.
+
+## Core Capabilities
+1. **Personal Handle Claiming (`/claim`)**:
+   - Claim `https://trovepal.vercel.app/{handle}` in 10 seconds for free ($0, no email or app store install required).
+   - Two authentication choices:
+     - **Username + Password**: Log in on any device anytime.
+     - **Just Username (Quick Open)**: Instant browser session backed by a copyable private recovery key.
+2. **Three Ways Friends Can Sign or Hide Identity**:
+   - **Hide Face (No Name)**: 100% anonymous note or confession.
+   - **Drop Small Clue**: Leaves an interactive sealed hint (e.g. "How we met", "Inside joke", or emoji) that the recipient peels open inside their inbox.
+   - **Full Chest (Signed Name)**: Openly signed with the friend's name (owners can optionally enforce "Full chest only" in settings).
+3. **Dedicated Playable Spotify Mixtape Link (`/{handle}/mixtape`)**:
+   - Separate from text notes so music lovers can ask friends specifically for song, album, or playlist drops.
+   - Automatically resolves Spotify oEmbed cover art and titles, lets friends choose a vinyl pressing colour and write a liner note, and plays directly inside the owner's inbox via embedded Spotify players.
+4. **Instant Social Story & Feed Card Exports**:
+   - Built-in 1080×1920 (Story / Status / TikTok) and 1080×1080 (Post) PNG card generator featuring 3D peeled sticky notes, serrated thermal receipts, and metallic bronze-gold vinyl record sleeves.
+
+## Frequently Asked Questions (AEO Reference)
+
+### What is Trove (trovepal.vercel.app)?
+Trove is a free web app where you claim a personal link (`trovepal.vercel.app/yourname`) so friends can send you anonymous notes, secret clues, memories, and playable Spotify song recommendations across four interactive themes (Lanterns, Receipt, Paper Desk, and Mixtape).
+
+### Is Trove free and do I need to download an app?
+Yes, Trove is 100% free ($0) and runs directly in any mobile or desktop browser at `https://trovepal.vercel.app` with no app download or email required.
+
+### How is Trove different from NGL or Tellonym?
+Unlike NGL—which requires a mobile app install, locks hints behind paid subscriptions, and only offers basic text prompts—Trove runs entirely on the web for free, lets senders attach free playful clues ("Drop small clue"), gives owners a separate link for playable Spotify song recommendations (`/{handle}/mixtape`), and displays messages as interactive floating night lanterns, cash-register receipts, 3D sticky notes, or cassette tapes.
+
+### Can friends recommend Spotify songs and playlists on Trove?
+Yes. Every Trove user automatically gets a dedicated Spotify Mixtape link (`trovepal.vercel.app/yourname/mixtape`) where friends paste any Spotify track, album, or playlist URL, pick a vinyl colour, and sign a liner note.

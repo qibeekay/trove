@@ -1,4 +1,5 @@
 import type {
+  AdminStatsData,
   ClaimResult,
   HandleCheckResult,
   InboxData,
@@ -66,6 +67,7 @@ export interface TroveApi {
   reportPlaylist(handle: string, ownerKey: string, id: string, reason: string): Promise<void>
 
   resolveSpotify(url: string): Promise<SpotifyMeta>
+  getAdminStats(adminSecret: string): Promise<AdminStatsData>
 }
 
 export class ApiHttpError extends Error {
@@ -181,6 +183,8 @@ const httpApi: TroveApi = {
 
   resolveSpotify: (url) =>
     requestJson(`/spotify/oembed?url=${encodeURIComponent(url)}`),
+  getAdminStats: (adminSecret) =>
+    requestJson('/admin/stats', {}, adminSecret),
 }
 
 const mockApi = createMockTroveApi()
@@ -224,4 +228,8 @@ export const troveApi: TroveApi = {
   deletePlaylist: withMockFallback('deletePlaylist'),
   reportPlaylist: withMockFallback('reportPlaylist'),
   resolveSpotify: withMockFallback('resolveSpotify'),
+  getAdminStats: async (adminSecret: string) => {
+    if (FORCE_MOCK) return mockApi.getAdminStats(adminSecret)
+    return httpApi.getAdminStats(adminSecret)
+  },
 }

@@ -279,6 +279,82 @@ type SpotifyMeta struct {
 	ThumbnailURL string `json:"thumbnailUrl,omitempty"`
 }
 
+type AdminUserCounts struct {
+	TotalReal    int `json:"totalReal"`
+	DemoCount    int `json:"demoCount"`
+	Last24h      int `json:"last24h"`
+	Last7d       int `json:"last7d"`
+	WithPassword int `json:"withPassword"`
+	QuickOnly    int `json:"quickOnly"`
+}
+
+type AdminNoteKindCounts struct {
+	Wish   int `json:"wish"`
+	Memory int `json:"memory"`
+	Note   int `json:"note"`
+}
+
+type AdminSenderModeCounts struct {
+	Anonymous int `json:"anonymous"`
+	Clue      int `json:"clue"`
+	Signed    int `json:"signed"`
+}
+
+type AdminNoteCounts struct {
+	TotalReal         int                   `json:"totalReal"`
+	IncludingDemos    int                   `json:"includingDemos"`
+	Last24h           int                   `json:"last24h"`
+	Last7d            int                   `json:"last7d"`
+	OpenedReal        int                   `json:"openedReal"`
+	CluesRevealedReal int                   `json:"cluesRevealedReal"`
+	ReportedTotal     int                   `json:"reportedTotal"`
+	ByKind            AdminNoteKindCounts   `json:"byKind"`
+	BySenderMode      AdminSenderModeCounts `json:"bySenderMode"`
+}
+
+type AdminPlaylistCounts struct {
+	TotalReal      int `json:"totalReal"`
+	IncludingDemos int `json:"includingDemos"`
+	Last24h        int `json:"last24h"`
+	Last7d         int `json:"last7d"`
+	TotalLikesReal int `json:"totalLikesReal"`
+}
+
+type AdminThemeCounts struct {
+	Lanterns int `json:"lanterns"`
+	Receipt  int `json:"receipt"`
+	Paper    int `json:"paper"`
+	Mixtape  int `json:"mixtape"`
+}
+
+type AdminDailyPoint struct {
+	Date      string `json:"date"`
+	Users     int    `json:"users"`
+	Notes     int    `json:"notes"`
+	Playlists int    `json:"playlists"`
+}
+
+type AdminSpaceSummary struct {
+	Handle         string  `json:"handle"`
+	DisplayName    string  `json:"displayName"`
+	Theme          ThemeID `json:"theme"`
+	HasPassword    bool    `json:"hasPassword"`
+	NotesCount     int     `json:"notesCount"`
+	UnopenedCount  int     `json:"unopenedCount"`
+	PlaylistsCount int     `json:"playlistsCount"`
+	CreatedAt      int64   `json:"createdAt"`
+}
+
+type AdminStatsResponse struct {
+	GeneratedAt  int64               `json:"generatedAt"`
+	Users        AdminUserCounts     `json:"users"`
+	Notes        AdminNoteCounts     `json:"notes"`
+	Playlists    AdminPlaylistCounts `json:"playlists"`
+	Themes       AdminThemeCounts    `json:"themes"`
+	Daily        []AdminDailyPoint   `json:"daily"`
+	RecentSpaces []AdminSpaceSummary `json:"recentSpaces"`
+}
+
 var spotifyURIRe = regexp.MustCompile(`^spotify:(playlist|track|album):([a-zA-Z0-9]+)$`)
 var spotifyURLRe = regexp.MustCompile(`(?i)open\.spotify\.com/(?:intl-[a-z]{2}(?:-[a-z]{2})?/)?(playlist|track|album)/([a-zA-Z0-9]+)`)
 

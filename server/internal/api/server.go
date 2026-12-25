@@ -1,8 +1,10 @@
 package api
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -75,6 +77,8 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/spaces/{handle}/playlists/{id}/report", s.handleReportPlaylist)
 
 	s.mux.HandleFunc("GET /api/v1/spotify/oembed", s.handleSpotifyOEmbed)
+	s.mux.HandleFunc("GET /api/v1/admin/stats", s.handleAdminStats)
+	s.mux.HandleFunc("GET /sitemap.xml", s.handleSitemapXML)
 
 	// Dynamic Open Graph PNG cards (distinct for message link vs mixtape link) & crawler meta preview
 	s.mux.HandleFunc("GET /og/{handle}/mixtape.png", s.handleOGMixtapeImage)
@@ -387,6 +391,60 @@ func (s *Server) handleSpotifyOEmbed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, meta)
+}
+
+func (s *Server) handleAdminStats(w http.ResponseWriter, r *http.Request) {
+	expected := strings.TrimSpace(os.Getenv("ADMIN_SECRET"))
+	if expected == "" {
+		writeError(w, http.StatusServiceUnavailable, "ADMIN_SECRET is not configured yet. Add ADMIN_SECRET to your .env or Vercel Environment Variables.")
+		return
+	}
+	ip := ratelimit.ClientIP(r)
+	token := bearerToken(r)
+	if token == "" {
+		writeError(w, http.StatusUnauthorized, "Admin secret required")
+		return
+	}
+	if len(token) != len(expected) || subtle.ConstantTimeCompare([]byte(token), []byte(expected)) != 1 {
+		if !s.claimLimiter.Allow("admin:" + ip) {
+			writeError(w, http.StatusTooManyRequests, "Too many failed admin attempts — wait 10 minutes.")
+			return
+		}
+		writeError(w, http.StatusUnauthorized, "Invalid admin secret")
+		return
+	}
+	stats, err := s.store.GetAdminStats()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Could not load admin stats")
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, stats)
+}
+
+func (s *Server) handleSitemapXML(w http.ResponseWriter, r *http.Request) {
+	origin := strings.TrimSuffix(strings.TrimSpace(os.Getenv("PUBLIC_SITE_URL")), "/")
+	if origin == "" {
+		origin = requestOrigin(r)
+	}
+	today := time.Now().UTC().Format("2006-01-02")
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
+	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
+	writeURL := func(loc, priority, freq string) {
+		b.WriteString(fmt.Sprintf("  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>\n", loc, today, freq, priority))
+	}
+	writeURL(origin+"/", "1.0", "daily")
+	writeURL(origin+"/claim", "0.9", "weekly")
+	for _, h := range s.store.ListSitemapHandles(100) {
+		writeURL(origin+"/"+h, "0.7", "weekly")
+		writeURL(origin+"/"+h+"/mixtape", "0.6", "weekly")
+	}
+	b.WriteString(`</urlset>`)
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(b.String()))
 }
 
 func (s *Server) handleOGMixtapeImage(w http.ResponseWriter, r *http.Request) {
